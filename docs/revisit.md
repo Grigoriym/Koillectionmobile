@@ -96,12 +96,6 @@ cold session can act on it. Delete an entry when it's fixed.
   new-collection form has the same gap, and so has the M8.5 choice list form
   (`ChoiceListFormViewModel.save`: a create stopped by a process death is sent again).
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.20 for (1), M14.18 for (2).
-- 2026-11-23 (M10.6) — The item screen jumps up after each loan action (save, mark returned,
-  delete). While the section reads again, `LoansContent` shows only a spinner in place of the list
-  (`feature/loans/ui/.../LoansSection.kt:73`, `uiState.isLoading`). The page gets shorter, so
-  the scroll position moves up and the loan just changed is off screen. Fix option: keep the old
-  list on screen during a reload and show the spinner only when there is no list yet.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.16.
 - 2026-11-25 (M12.5) — `fixtures/seed.py` does not make the same inventory ticks on each run.
   `seed_inventories` (`fixtures/seed.py:141`) ticks three items, and the server's tick regex also
   ticks every later item in `content` (plan §2, "Inventory ticks"). The item order in `content`

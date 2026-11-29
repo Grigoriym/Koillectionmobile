@@ -59,15 +59,18 @@ class LoansViewModel(
         }
     }
 
-    /** A read that is still running started before the change, so it gives way to a new one. */
+    /**
+     * A read that is still running started before the change, so it gives way to a new one. The
+     * list stays on screen while the section reads again.
+     */
     private fun reload() {
         loadJob?.cancel()
-        _uiState.update { it.copy(isLoading = true, error = NativeText.Empty) }
+        _uiState.update { it.copy(isRefreshing = true, error = NativeText.Empty) }
         load()
     }
 
     private fun retry() {
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.isLoading || _uiState.value.isRefreshing) return
         _uiState.update { it.copy(isLoading = true, error = NativeText.Empty) }
         load()
     }
@@ -102,7 +105,7 @@ class LoansViewModel(
     /** The loan with [loanId], when the section shows it and no other action runs. */
     private fun loanFor(loanId: String): Loan? {
         val state = _uiState.value
-        if (state.isLoading || state.busyLoanId != null) return null
+        if (state.isLoading || state.isRefreshing || state.busyLoanId != null) return null
         return state.loans.find { it.id == loanId }
     }
 
@@ -126,12 +129,18 @@ class LoansViewModel(
             _uiState.update { state ->
                 result.fold(
                     onSuccess = { loans ->
-                        state.copy(loans = loans.sortedWith(LOAN_ORDER), isLoading = false, error = NativeText.Empty)
+                        state.copy(
+                            loans = loans.sortedWith(LOAN_ORDER),
+                            isLoading = false,
+                            isRefreshing = false,
+                            error = NativeText.Empty
+                        )
                     },
                     onFailure = {
                         state.copy(
                             loans = emptyList(),
                             isLoading = false,
+                            isRefreshing = false,
                             error = it.toMessage(RString.loans_error_unexpected)
                         )
                     }

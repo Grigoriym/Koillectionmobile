@@ -89,7 +89,7 @@ private fun LoansContent(
                     LoanRow(
                         loan = loan,
                         isBusy = uiState.busyLoanId == loan.id,
-                        isEnabled = uiState.busyLoanId == null,
+                        isEnabled = uiState.busyLoanId == null && !uiState.isRefreshing,
                         onClick = { onLoanClick(loan.id) },
                         onMarkReturn = { uiState.onMarkReturned(loan.id) },
                         onDelete = { uiState.onDeleteClick(loan.id) }

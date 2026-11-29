@@ -157,9 +157,10 @@ class LoansViewModelTest {
         queue()
         loanChanges.notifyChanged(ITEM_ID)
 
-        assertTrue(sut.uiState.value.isLoading)
+        assertTrue(sut.uiState.value.isRefreshing)
         answer(Result.success(listOf(open2024, open2026)))
 
+        assertFalse(sut.uiState.value.isRefreshing)
         assertEquals(listOf(open2026, open2024), sut.uiState.value.loans)
         assertEquals(listOf(ITEM_ID, ITEM_ID), repository.loansCalls)
     }
@@ -172,6 +173,7 @@ class LoansViewModelTest {
         loanChanges.notifyChanged("item-2")
 
         assertFalse(sut.uiState.value.isLoading)
+        assertFalse(sut.uiState.value.isRefreshing)
         assertEquals(1, repository.loansCalls.size)
     }
 
@@ -190,7 +192,7 @@ class LoansViewModelTest {
         repository.saves.removeFirst().complete(Result.success(open2024.copy(returnedAt = today())))
 
         assertNull(sut.uiState.value.busyLoanId)
-        assertTrue(sut.uiState.value.isLoading)
+        assertTrue(sut.uiState.value.isRefreshing)
         assertEquals(listOf(ITEM_ID, ITEM_ID), repository.loansCalls)
     }
 
@@ -275,6 +277,48 @@ class LoansViewModelTest {
         assertEquals(listOf(open2024, returned2023), sut.uiState.value.loans)
         assertEquals(NativeText.Resource(RString.loans_delete_error_unexpected), sut.uiState.value.actionError)
         assertEquals(1, repository.loansCalls.size)
+    }
+
+    @Test
+    fun `the list stays on screen while the section reads again`() {
+        val sut = createSut()
+        answer(Result.success(listOf(open2024, returned2023)))
+
+        queue()
+        loanChanges.notifyChanged(ITEM_ID)
+
+        assertFalse(sut.uiState.value.isLoading)
+        assertEquals(listOf(open2024, returned2023), sut.uiState.value.loans)
+    }
+
+    @Test
+    fun `a failed read after a change clears the list and shows the error`() {
+        val sut = createSut()
+        answer(Result.success(listOf(open2024)))
+
+        queue()
+        loanChanges.notifyChanged(ITEM_ID)
+        answer(Result.failure(KoillectionError.Network(IllegalStateException("timeout"))))
+
+        assertFalse(sut.uiState.value.isRefreshing)
+        assertTrue(sut.uiState.value.loans.isEmpty())
+        assertEquals(NativeText.Resource(RString.error_network), sut.uiState.value.error)
+    }
+
+    @Test
+    fun `no action and no retry start while the section reads again`() {
+        val sut = createSut()
+        answer(Result.success(listOf(open2024)))
+
+        queue()
+        loanChanges.notifyChanged(ITEM_ID)
+        sut.uiState.value.onMarkReturned(open2024.id)
+        sut.uiState.value.onDeleteClick(open2024.id)
+        sut.uiState.value.onRetry()
+
+        assertTrue(repository.editCalls.isEmpty())
+        assertNull(sut.uiState.value.deleteConfirm)
+        assertEquals(2, repository.loansCalls.size)
     }
 
     @Test

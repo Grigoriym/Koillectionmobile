@@ -196,7 +196,8 @@ this app.
 - Loans (M10.6): a "Loans" section at the bottom of the item screen, with "New loan" under it. A
   tap on the lender's name opens "Edit loan"; "Clear" sits next to the returned date. Each loan
   has "Mark returned" and "Delete" text buttons, so tap them by index from a fresh `list`. After
-  each action the screen jumps up (the section reloads): scroll down and dump again. The delete
+  each action the list stays on screen while the section reads again (M14.16): dump again in
+  place, no scroll needed. The rows' buttons are off during that read. The delete
   dialog's body names the loan, but only a screenshot shows it, as in M6.3. The date picker's days
   are `text` nodes in `ui.py list` ("Tuesday, November 10, 2026"). Compare with the web UI's
   `/loans` page (curl login as in M2.5): returned loans are in a second table.
