@@ -264,6 +264,23 @@ class LoansViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 reads again and shows no error`() {
+        val sut = createSut()
+        answer(Result.success(listOf(open2024, returned2023)))
+
+        sut.uiState.value.onDeleteClick(returned2023.id)
+        repository.deletes.addLast(CompletableDeferred())
+        sut.uiState.value.onDeleteConfirm()
+        queue()
+        repository.deletes.removeFirst().complete(Result.failure(KoillectionError.NotFound(message = null)))
+        answer(Result.success(listOf(open2024)))
+
+        assertTrue(sut.uiState.value.actionError.isEmpty())
+        assertEquals(listOf(open2024), sut.uiState.value.loans)
+        assertEquals(listOf(ITEM_ID, ITEM_ID), repository.loansCalls)
+    }
+
+    @Test
     fun `a failed delete keeps the list and shows the error`() {
         val sut = createSut()
         answer(Result.success(listOf(open2024, returned2023)))

@@ -141,6 +141,18 @@ class WishViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 counts as deleted and tells its wishlist`() {
+        val sut = loadedSut()
+        repository.deleteWishAnswer = { Result.failure(KoillectionError.NotFound(message = null)) }
+
+        sut.uiState.value.onDelete()
+
+        assertTrue(sut.uiState.value.isDeleted)
+        assertTrue(sut.uiState.value.deleteError.isEmpty())
+        assertEquals(listOf(WishChange(TENT.id, TENT.wishlistId)), changes)
+    }
+
+    @Test
     fun `a failed delete shows the error keeps the screen and tells no screen`() {
         val sut = loadedSut()
         repository.deleteWishAnswer = { Result.failure(IllegalStateException("boom")) }

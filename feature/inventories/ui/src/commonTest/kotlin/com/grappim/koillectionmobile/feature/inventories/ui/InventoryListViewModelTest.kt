@@ -205,6 +205,23 @@ class InventoryListViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 reads the list again and shows no error`() {
+        val sut = createSut()
+        answer(Result.success(listOf(comics, games)))
+
+        sut.uiState.value.onDeleteClick(games.id)
+        queueDelete()
+        sut.uiState.value.onDeleteConfirm()
+        queue()
+        answerDelete(Result.failure(KoillectionError.NotFound(message = null)))
+        answer(Result.success(listOf(comics)))
+
+        assertTrue(sut.uiState.value.deleteError.isEmpty())
+        assertEquals(listOf(comics), sut.uiState.value.inventories)
+        assertEquals(2, repository.listCalls)
+    }
+
+    @Test
     fun `a failed delete keeps the list and shows the error`() {
         val sut = createSut()
         answer(Result.success(listOf(comics, games)))

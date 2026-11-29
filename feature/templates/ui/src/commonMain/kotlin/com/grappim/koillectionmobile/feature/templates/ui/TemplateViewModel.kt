@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.templates.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.templates.domain.ChoiceListChanges
 import com.grappim.koillectionmobile.feature.templates.domain.TemplateChanges
@@ -104,7 +105,7 @@ class TemplateViewModel(
         if (!_uiState.value.canChange) return
         _uiState.update { it.copy(isDeleting = true) }
         viewModelScope.launch {
-            val result = templatesRepository.deleteTemplate(templateId)
+            val result = templatesRepository.deleteTemplate(templateId).goneCountsAsDeleted()
             _uiState.update { state ->
                 state.copy(
                     isDeleting = false,

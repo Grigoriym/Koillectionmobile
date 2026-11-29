@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.items.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.items.domain.ItemChanges
 import com.grappim.koillectionmobile.feature.items.domain.ItemListChanges
@@ -59,7 +60,7 @@ class ItemViewModel(
         if (!_uiState.value.canDelete) return
         _uiState.update { it.copy(isDeleting = true, deleteError = NativeText.Empty) }
         viewModelScope.launch {
-            val result = itemsRepository.deleteItem(itemId)
+            val result = itemsRepository.deleteItem(itemId).goneCountsAsDeleted()
             result.onSuccess { collectionId?.let(itemListChanges::notifyChanged) }
             _uiState.update { state ->
                 state.copy(

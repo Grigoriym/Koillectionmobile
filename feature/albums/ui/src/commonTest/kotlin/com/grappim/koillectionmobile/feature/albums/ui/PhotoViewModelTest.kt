@@ -142,6 +142,18 @@ class PhotoViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 counts as deleted and tells its album`() {
+        val sut = loadedSut()
+        repository.deletePhotoAnswer = { Result.failure(KoillectionError.NotFound(message = null)) }
+
+        sut.uiState.value.onDelete()
+
+        assertTrue(sut.uiState.value.isDeleted)
+        assertTrue(sut.uiState.value.deleteError.isEmpty())
+        assertEquals(listOf(PhotoChange(BEACH.id, BEACH.albumId)), changes)
+    }
+
+    @Test
     fun `a failed delete shows the error keeps the screen and tells no screen`() {
         val sut = loadedSut()
         repository.deletePhotoAnswer = { Result.failure(IllegalStateException("boom")) }

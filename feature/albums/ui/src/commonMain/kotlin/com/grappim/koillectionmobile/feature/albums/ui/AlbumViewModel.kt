@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.albums.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.DeleteSummary
 import com.grappim.koillectionmobile.core.ui.descendantIds
 import com.grappim.koillectionmobile.core.ui.toMessage
@@ -122,7 +123,7 @@ class AlbumViewModel(
         if (_uiState.value.deleteSummary == null) return
         _uiState.update { it.copy(deleteSummary = null, isDeleting = true) }
         viewModelScope.launch {
-            val result = repository.deleteAlbum(albumId)
+            val result = repository.deleteAlbum(albumId).goneCountsAsDeleted()
             _uiState.update { state ->
                 state.copy(
                     isDeleting = false,

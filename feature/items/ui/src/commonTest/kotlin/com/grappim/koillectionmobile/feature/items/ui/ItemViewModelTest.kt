@@ -340,6 +340,20 @@ class ItemViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 marks the item deleted and tells its collection`() {
+        val sut = loadedSut()
+
+        val changed = changesDuring {
+            sut.uiState.value.onDelete()
+            items.delete.complete(Result.failure(KoillectionError.NotFound(message = null)))
+        }
+
+        assertTrue(sut.uiState.value.isDeleted)
+        assertTrue(sut.uiState.value.deleteError.isEmpty())
+        assertEquals(listOf("books"), changed)
+    }
+
+    @Test
     fun `a failed delete shows the error keeps the item and tells no collection`() {
         val sut = loadedSut()
 

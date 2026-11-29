@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.loans.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.loans.domain.Loan
 import com.grappim.koillectionmobile.feature.loans.domain.LoanChange
@@ -95,7 +96,9 @@ class LoansViewModel(
     private fun delete() {
         val loan = _uiState.value.deleteConfirm ?: return
         _uiState.update { it.copy(deleteConfirm = null) }
-        runAction(loan.id, RString.loans_delete_error_unexpected) { repository.deleteLoan(loan.id) }
+        runAction(loan.id, RString.loans_delete_error_unexpected) {
+            repository.deleteLoan(loan.id).goneCountsAsDeleted()
+        }
     }
 
     private fun clearActionError() {

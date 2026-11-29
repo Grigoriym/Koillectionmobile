@@ -62,12 +62,6 @@ cold session can act on it. Delete an entry when it's fixed.
   (`androidApp/src/main/AndroidManifest.xml:5`) has no user in app code. Coil's network fetcher
   may use it. Check the merged release manifest (M14.2) and the libraries before removing it.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.2.
-- 2026-11-16 (M5.3) — A delete that gets HTTP 404 shows "The item was not deleted" and keeps the
-  item screen. `ItemViewModel.delete` (`feature/items/ui/.../ItemViewModel.kt`) treats every
-  failure the same. A 404 means the item is already gone: a retry after a lost answer, or a delete
-  from the web UI. The user then sees a deleted item and has to go back by hand; the collection is
-  not told to reload. Fix option: treat `KoillectionError.Http(404)` on delete as success.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.17.
 - 2026-11-16 (M5.6) — Two edge cases of the edit save, left as they are.
   (1) "Back to the form" shows after a failure where no call reported success
   (`EditItemViewModel.fail`, `isPartial = hasSent`). If the failed call was an image upload whose

@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.albums.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.albums.domain.AlbumsRepository
 import com.grappim.koillectionmobile.feature.albums.domain.PhotoChanges
@@ -70,7 +71,7 @@ class PhotoViewModel(
         if (photo == null || !_uiState.value.canDelete) return
         _uiState.update { it.copy(isDeleting = true, deleteError = NativeText.Empty) }
         viewModelScope.launch {
-            val result = repository.deletePhoto(photoId)
+            val result = repository.deletePhoto(photoId).goneCountsAsDeleted()
             result.onSuccess { photoChanges.notifyChanged(photoId, photo.albumId) }
             _uiState.update { state ->
                 state.copy(

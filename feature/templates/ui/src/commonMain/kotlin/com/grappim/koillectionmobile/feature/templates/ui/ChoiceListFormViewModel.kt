@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
 import com.grappim.koillectionmobile.core.domain.KoillectionError
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.templates.domain.ChoiceListChanges
 import com.grappim.koillectionmobile.feature.templates.domain.TemplatesRepository
@@ -164,7 +165,7 @@ class ChoiceListFormViewModel(
         if (!_uiState.value.canDelete) return
         _uiState.update { it.copy(isDeleting = true, actionError = NativeText.Empty) }
         viewModelScope.launch {
-            val result = templatesRepository.deleteChoiceList(id)
+            val result = templatesRepository.deleteChoiceList(id).goneCountsAsDeleted()
             _uiState.update {
                 it.copy(
                     isDeleting = false,

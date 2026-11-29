@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.inventories.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.inventories.domain.InventoriesRepository
 import com.grappim.koillectionmobile.feature.inventories.domain.Inventory
@@ -74,7 +75,7 @@ class InventoryListViewModel(
             it.copy(deleteConfirm = null, deletingId = inventory.id, deleteError = NativeText.Empty)
         }
         viewModelScope.launch {
-            repository.deleteInventory(inventory.id)
+            repository.deleteInventory(inventory.id).goneCountsAsDeleted()
                 .onSuccess {
                     _uiState.update {
                         it.copy(deletingId = null, isLoading = true, error = NativeText.Empty)

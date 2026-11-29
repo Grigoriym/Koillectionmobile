@@ -254,6 +254,24 @@ class TemplateViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 marks the screen deleted and tells the list`() = runTest {
+        val sut = createSut()
+        answer()
+        val changed = mutableListOf<String>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            templateChanges.changedTemplates.collect { changed += it }
+        }
+        repository.deletes.addLast(CompletableDeferred())
+
+        sut.uiState.value.onDelete()
+        repository.deletes.removeFirst().complete(Result.failure(KoillectionError.NotFound(message = null)))
+
+        assertTrue(sut.uiState.value.isDeleted)
+        assertTrue(sut.uiState.value.deleteError.isEmpty())
+        assertEquals(listOf(TEMPLATE_ID), changed)
+    }
+
+    @Test
     fun `a failed delete shows its error and keeps the screen`() {
         val sut = createSut()
         answer()

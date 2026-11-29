@@ -444,6 +444,24 @@ class CollectionViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 counts as deleted and tells its parent list`() {
+        val sut = loadedSut()
+        answerTree()
+        sut.uiState.value.onDeleteClick()
+        val parents = mutableListOf<String?>()
+        val scope = CoroutineScope(Dispatchers.Main)
+        scope.launch { collectionListChanges.changedParents.collect { parents += it } }
+
+        sut.uiState.value.onDeleteConfirm()
+        collections.delete.complete(Result.failure(KoillectionError.NotFound(message = null)))
+
+        assertTrue(sut.uiState.value.isDeleted)
+        assertTrue(sut.uiState.value.deleteError.isEmpty())
+        assertEquals(listOf<String?>(BOOKS.parentId), parents)
+        scope.cancel()
+    }
+
+    @Test
     fun `a failed delete shows the error keeps the screen and tells no list`() {
         val sut = loadedSut()
         answerTree()

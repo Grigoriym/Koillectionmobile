@@ -297,6 +297,25 @@ class AlbumViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 counts as deleted and tells its parent`() {
+        val sut = createSut()
+        answer(album = Result.success(TRIPS.copy(parentId = "travel")))
+        answerTree()
+        sut.uiState.value.onDeleteClick()
+        val changes = mutableListOf<AlbumChange>()
+        val scope = CoroutineScope(Dispatchers.Main)
+        scope.launch { albumChanges.changed.collect { changes += it } }
+        repository.deleteAnswer = { Result.failure(KoillectionError.NotFound(message = null)) }
+
+        sut.uiState.value.onDeleteConfirm()
+
+        assertTrue(sut.uiState.value.isDeleted)
+        assertTrue(sut.uiState.value.deleteError.isEmpty())
+        assertEquals(listOf(AlbumChange(TRIPS.id, "travel")), changes)
+        scope.cancel()
+    }
+
+    @Test
     fun `a failed delete shows the error keeps the screen and tells no screen`() {
         val sut = loadedSut()
         answerTree()

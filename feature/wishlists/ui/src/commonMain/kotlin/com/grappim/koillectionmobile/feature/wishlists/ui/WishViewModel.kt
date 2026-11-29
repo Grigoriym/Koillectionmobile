@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.wishlists.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.wishlists.domain.WishChanges
 import com.grappim.koillectionmobile.feature.wishlists.domain.WishlistsRepository
@@ -70,7 +71,7 @@ class WishViewModel(
         if (wish == null || !_uiState.value.canDelete) return
         _uiState.update { it.copy(isDeleting = true, deleteError = NativeText.Empty) }
         viewModelScope.launch {
-            val result = repository.deleteWish(wishId)
+            val result = repository.deleteWish(wishId).goneCountsAsDeleted()
             result.onSuccess { wishChanges.notifyChanged(wishId, wish.wishlistId) }
             _uiState.update { state ->
                 state.copy(

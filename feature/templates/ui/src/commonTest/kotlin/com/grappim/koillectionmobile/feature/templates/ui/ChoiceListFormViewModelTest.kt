@@ -262,6 +262,23 @@ class ChoiceListFormViewModelTest {
     }
 
     @Test
+    fun `a delete that gets 404 leaves and tells the other screens`() = runTest {
+        var changes = 0
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            choiceListChanges.changed.collect { changes++ }
+        }
+        val sut = editSut()
+        val delete = queueDelete()
+
+        sut.uiState.value.onDelete()
+        delete.complete(Result.failure(KoillectionError.NotFound(message = null)))
+
+        assertTrue(sut.uiState.value.isDone)
+        assertTrue(sut.uiState.value.actionError.isEmpty())
+        assertEquals(1, changes)
+    }
+
+    @Test
     fun `a delete the server refuses names a field that uses the list`() {
         val sut = editSut()
         val delete = queueDelete()
