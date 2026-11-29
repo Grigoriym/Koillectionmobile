@@ -20,6 +20,9 @@ this app.
 
 ## App-specific gotchas
 
+- An earlier step can leave the app logged in to a front port that is not running (M14.12's
+  `:8299/sub`, M4.3's `:8295`): the collection list says "The server does not answer". Then
+  `pm clear` and log in to `http://10.0.2.2:8290` (M14.15, M14.16).
 - A fresh install has no session, so the app opens on the login side. The startup branch
   reads `SessionStorage.isLoggedIn` (a token and credentials that decrypt). `pm clear`
   returns the app to login.
