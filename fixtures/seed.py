@@ -138,16 +138,29 @@ def add_inventory(web, name, collection_ids):
     return m.group(1)
 
 
-def seed_inventories(comics, children, games, checked_items):
+def content_items(node):
+    """The inventory's items in the order of the stored JSON, the order the tick regex walks."""
+    if isinstance(node, dict):
+        return [node] if "checked" in node else [i for v in node.values() for i in content_items(v)]
+    if isinstance(node, list):
+        return [i for v in node for i in content_items(v)]
+    return []
+
+
+def seed_inventories(comics, children, games, ticks):
     web = web_session()
     # Comics and both children: "Comics" has no items of its own.
     inv = add_inventory(web, INVENTORIES[0], [comics["id"]] + [c["id"] for c in children])
-    # Koillection's `setCheckedValue` regex also ticks every later item in `content`, so the
-    # server stores more ticks than this sends. Return the count it stored.
-    for it in checked_items:
+    # Koillection's `setCheckedValue` regex also ticks every later item in `content`, and
+    # `buildCollection` gives the items in no fixed order. Tick only the last items in the stored
+    # order, so the server stores exactly the ticks this sends.
+    for it in content_items(req("GET", f"/api/inventories/{inv}")["content"])[-ticks:]:
         web_post(web, f"/inventories/{inv}/check", {"id": it["id"], "checked": "true"})
     add_inventory(web, INVENTORIES[1], [games["id"]])
-    return sum(c["totalCheckedItems"] for c in req("GET", f"/api/inventories/{inv}")["content"])
+    stored = sum(i["checked"] for i in content_items(req("GET", f"/api/inventories/{inv}")["content"]))
+    if stored != ticks:
+        raise SystemExit(f"inventory ticks: sent {ticks}, the server stored {stored}")
+    return stored
 
 
 # --- seed -------------------------------------------------------------------------------------
@@ -220,7 +233,7 @@ def seed():
     i2 = item(marvel, "Night Watch #2", (60, 30, 120), comic(
         "A. Writer", "C. Inker", "2", "1986-04-15", "US", "Good", "Single issue", "7", "0", "9.00",
         ["Night Watch"], "https://example.com/night-watch-2", "Second issue."), ["Comics", "English"])
-    i3 = item(marvel, "Night Watch: Collected", (90, 20, 90), comic(
+    item(marvel, "Night Watch: Collected", (90, 20, 90), comic(
         "A. Writer", "B. Artist", "1", "1990-01-01", "GB", "Mint", "Trade paperback", "9", "1", "25",
         ["Night Watch", "The Captain", "Dr. Lune"], "https://example.com/night-watch-tpb",
         "Collects issues 1 to 6."), ["Comics", "English", "Collected works"])
@@ -248,7 +261,7 @@ def seed():
         ("Players", "text", "1-5", None), ("Year", "number", "2021", None), ("Rating", "rating", "9", None),
     ], [], image_datum=False)
 
-    ticked = seed_inventories(comics, [marvel, bd], games, [i1, i3, i4])
+    ticked = seed_inventories(comics, [marvel, bd], games, 3)
 
     # Loans (`NewLoanDto`; dates as `LoanMapper.toApi`, ISO dates): two open, two returned.
     post("/api/loans", {"item": i1["@id"], "lentTo": "Anna", "lentAt": "2026-10-02"})

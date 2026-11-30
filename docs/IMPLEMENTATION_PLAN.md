@@ -321,8 +321,9 @@ start of any step that touches the API. Facts that shape the design:
   A tick of one item also ticks every later item in `content`: with items A, B, C in that order, a
   tick of A ticked all three, a tick of B ticked B and C. `buildCollection` takes the items from
   `$collection->getItems()` with no order, so the item order in `content` changes between seed
-  runs. `fixtures/seed.py` sends three ticks; the server stored four in M12.1 and five after the
-  M12.5 reseed. The app does not tick; it shows what the server stores.
+  runs. So `fixtures/seed.py` reads the order from `GET /api/inventories/{id}` (the key order there
+  is the order the regex walks) and ticks only the last three items; the server stores exactly
+  three (M14.25). The app does not tick; it shows what the server stores.
 - Logs (read in the 1.8.5 source and checked live 2026-11-25, start of M13). `Log.php` has `Get`
   and `GetCollection` only, with no filter and no order attribute. A member has `id`, `type`
   (`create` or `delete`, `LogTypeEnum`), `loggedAt`, `objectId`, `objectLabel`, `objectClass`
