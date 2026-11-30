@@ -1,5 +1,6 @@
 package com.grappim.koillectionmobile.feature.items.domain
 
+import com.grappim.koillectionmobile.core.domain.KoillectionError
 import com.grappim.koillectionmobile.feature.tags.domain.Tag
 import com.grappim.koillectionmobile.feature.tags.domain.TagCategory
 import com.grappim.koillectionmobile.feature.tags.domain.TagsRepository
@@ -45,7 +46,9 @@ class AddItemUseCaseTest {
             val retry = useCase.addItem(BOOK, failure.state)
 
             assertEquals(AddItemResult.Success(ITEM_ID), retry, failing)
-            assertEquals(ALL_CALLS.drop(failedAt), server.calls, failing)
+            // A create with no answer may have made the item: the retry looks for it first.
+            val lookup = if (failedAt == 0) listOf("getItems books") else emptyList()
+            assertEquals(lookup + ALL_CALLS.drop(failedAt), server.calls, failing)
         }
     }
 
@@ -174,6 +177,68 @@ class AddItemUseCaseTest {
         )
     }
 
+    @Test
+    fun `a retry after a lost create answer finds the item and sends nothing`() = runTest {
+        server.failOnce = "createItem books Jörn Uhl"
+        server.failAfterApply = true
+        val failure = assertIs<AddItemResult.Failure>(useCase.addItem(BOOK))
+        assertEquals(AddItemState(createUnknown = true), failure.state)
+
+        server.calls.clear()
+        val retry = useCase.addItem(BOOK, failure.state)
+
+        assertEquals(AddItemResult.FoundLostCreate(ITEM_ID, failure.state), retry)
+        assertEquals(listOf("getItems books"), server.calls)
+    }
+
+    @Test
+    fun `going on with the found item sends the rest to it without a second create`() = runTest {
+        val found = AddItemState(createUnknown = true)
+
+        val result = useCase.addItem(BOOK, found.copy(itemId = OLD_ITEM_ID, createUnknown = false))
+
+        assertEquals(AddItemResult.Success(OLD_ITEM_ID), result)
+        assertEquals(ALL_CALLS.drop(1).map { it.replace(ITEM_ID, OLD_ITEM_ID) }, server.calls)
+    }
+
+    @Test
+    fun `the newest item with the name is the one found`() = runTest {
+        server.storedItems += Item(OLD_ITEM_ID, "Jörn Uhl", 1, "books", null)
+        server.storedItems += Item("item-9", "Other", 1, "books", null)
+
+        val result = useCase.addItem(BOOK, AddItemState(createUnknown = true))
+
+        assertEquals(AddItemResult.FoundLostCreate(OLD_ITEM_ID, AddItemState(createUnknown = true)), result)
+    }
+
+    @Test
+    fun `a lost create answer with no item on the server creates it`() = runTest {
+        val result = useCase.addItem(BOOK, AddItemState(createUnknown = true))
+
+        assertEquals(AddItemResult.Success(ITEM_ID), result)
+        assertEquals(listOf("getItems books") + ALL_CALLS, server.calls)
+    }
+
+    @Test
+    fun `a create refused with a 4xx answer leaves nothing unknown`() = runTest {
+        server.error = KoillectionError.Validation(null)
+        server.failOnce = "createItem books Jörn Uhl"
+
+        val failure = assertIs<AddItemResult.Failure>(useCase.addItem(BOOK))
+
+        assertEquals(AddItemState(), failure.state)
+    }
+
+    @Test
+    fun `the progress before the create already marks it unknown`() = runTest {
+        val progress = mutableListOf<AddItemProgress>()
+
+        useCase.addItem(BOOK) { progress += it }
+
+        assertEquals(AddItemState(createUnknown = true), progress.first().state)
+        assertEquals(false, progress[1].state.createUnknown)
+    }
+
     /** Both repositories, recording each call as one line. [failOnce] fails the call with that line once. */
     private class FakeServer {
         val calls = mutableListOf<String>()
@@ -181,7 +246,10 @@ class AddItemUseCaseTest {
 
         /** The failing call of [failOnce] goes through first: a lost answer. */
         var failAfterApply = false
-        val error = IllegalStateException("server down")
+        var error: Throwable = IllegalStateException("server down")
+
+        /** The collection's items as the server has them; a create adds to it. */
+        val storedItems = mutableListOf<Item>()
         val serverTags = mutableListOf(Tag("tag-a", "Novel", null, null), Tag("tag-c", "Classic", null, null))
 
         private fun <T> answer(call: String, value: () -> T): Result<T> {
@@ -197,7 +265,8 @@ class AddItemUseCaseTest {
         val items = object : ItemsRepository {
             override suspend fun getTagItems(tagId: String): Result<List<Item>> = error("not used")
 
-            override suspend fun getItems(collectionId: String): Result<List<Item>> = error("not used")
+            override suspend fun getItems(collectionId: String): Result<List<Item>> =
+                answer("getItems $collectionId") { storedItems.toList() }
 
             override suspend fun getAllItems(): Result<List<Item>> = error("not used")
 
@@ -206,7 +275,9 @@ class AddItemUseCaseTest {
             override suspend fun getData(itemId: String): Result<List<Datum>> = error("not used")
 
             override suspend fun createItem(collectionId: String, name: String): Result<Item> =
-                answer("createItem $collectionId $name") { Item(ITEM_ID, name, 1, collectionId, null) }
+                answer("createItem $collectionId $name") {
+                    Item(ITEM_ID, name, 1, collectionId, null).also { storedItems += it }
+                }
 
             override suspend fun createTextDatum(
                 itemId: String,
@@ -261,6 +332,9 @@ class AddItemUseCaseTest {
 
     private companion object {
         const val ITEM_ID = "item-1"
+
+        /** An item made before: its id sorts before [ITEM_ID]. */
+        const val OLD_ITEM_ID = "item-0"
 
         /** A `text` field's call line is as before typed fields; another type adds its type and choice list. */
         fun typeSuffix(type: String, choiceListId: String?) = if (type == TYPE_TEXT) "" else " $type $choiceListId"

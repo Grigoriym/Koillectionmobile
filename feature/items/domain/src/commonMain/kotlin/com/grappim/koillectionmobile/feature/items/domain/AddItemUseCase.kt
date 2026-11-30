@@ -1,5 +1,7 @@
 package com.grappim.koillectionmobile.feature.items.domain
 
+import com.grappim.koillectionmobile.core.domain.mayHaveCreated
+import com.grappim.koillectionmobile.core.domain.newestIdNamed
 import com.grappim.koillectionmobile.feature.tags.domain.TagsRepository
 import com.grappim.koillectionmobile.feature.tags.domain.findOrCreateTags
 
@@ -40,7 +42,8 @@ class NewImage(val bytes: ByteArray, val fileName: String, val mimeType: String)
  * retry with the same [NewItem] and this state sends only the rest.
  *
  * [imageFieldIds] holds the field id of each image field created so far, in order;
- * [imageFieldsUploaded] counts the ones whose image is uploaded too.
+ * [imageFieldsUploaded] counts the ones whose image is uploaded too. [createUnknown]: the item
+ * create was sent and no answer said whether it made the item (M14.18).
  */
 data class AddItemState(
     val itemId: String? = null,
@@ -48,7 +51,8 @@ data class AddItemState(
     val mainImageDone: Boolean = false,
     val imageFieldIds: List<String> = emptyList(),
     val imageFieldsUploaded: Int = 0,
-    val tagsDone: Boolean = false
+    val tagsDone: Boolean = false,
+    val createUnknown: Boolean = false
 )
 
 /**
@@ -62,6 +66,13 @@ sealed interface AddItemResult {
 
     /** [state] is what exists on the server: pass it to the retry. */
     data class Failure(val error: Throwable, val state: AddItemState) : AddItemResult
+
+    /**
+     * Nothing was sent: an earlier create's answer was lost, and item [itemId] in the collection has
+     * the same name. Ask the user whether it is that item. To go on with it, retry with [state] and
+     * [itemId]; to make a new item, retry with [state] and `createUnknown = false`.
+     */
+    data class FoundLostCreate(val itemId: String, val state: AddItemState) : AddItemResult
 }
 
 interface AddItemUseCase {
@@ -71,6 +82,10 @@ interface AddItemUseCase {
      * (created, then its image uploaded), the tags. The tags are one step: the new tags are found
      * or created, then the item's tags are set. Positions: text fields from 1, then the image
      * fields. Starts from [state], so a retry never creates a second item or a field twice.
+     *
+     * When [AddItemState.createUnknown] is set and there is no item id, the collection's items are
+     * read first. The newest one with the same name stops the save with
+     * [AddItemResult.FoundLostCreate].
      */
     suspend fun addItem(
         newItem: NewItem,
@@ -91,11 +106,19 @@ class AddItemUseCaseImpl(private val itemsRepository: ItemsRepository, private v
         val total = totalCalls(newItem)
         fun report() = onProgress(AddItemProgress(callsDone(current, newItem), total, current))
 
+        if (current.itemId == null && current.createUnknown) {
+            val foundId = itemsRepository.getItems(newItem.collectionId)
+                .getOrElse { return AddItemResult.Failure(it, current) }
+                .newestIdNamed(newItem.name, nameOf = { it.name }, idOf = { it.id })
+            if (foundId != null) return AddItemResult.FoundLostCreate(foundId, current)
+        }
+        // Reported before the create, so a process death during it leaves the flag set.
+        if (current.itemId == null) current = current.copy(createUnknown = true)
         report()
         val itemId = current.itemId ?: itemsRepository.createItem(newItem.collectionId, newItem.name)
-            .getOrElse { return AddItemResult.Failure(it, current) }
+            .getOrElse { return AddItemResult.Failure(it, current.copy(createUnknown = it.mayHaveCreated())) }
             .id
-        current = current.copy(itemId = itemId)
+        current = current.copy(itemId = itemId, createUnknown = false)
         report()
 
         while (current.textFieldsDone < newItem.textFields.size) {

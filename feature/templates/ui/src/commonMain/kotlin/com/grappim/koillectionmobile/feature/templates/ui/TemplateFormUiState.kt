@@ -36,7 +36,8 @@ sealed interface TemplateSaveStatus {
  * or [error] is set. [original] is the template as loaded (the empty form for a new template).
  * Both survive process death. [choiceLists] fill the choice list picker.
  *
- * [savedTemplateId] is set once the save is done: the screen then leaves.
+ * [savedTemplateId] is set once the save is done: the screen then leaves. [lostCreateName] is set
+ * while the form asks about a template that a lost create may have made (`LostCreateDialog`).
  */
 data class TemplateFormUiState(
     val isNew: Boolean = true,
@@ -47,6 +48,7 @@ data class TemplateFormUiState(
     val error: NativeText = NativeText.Empty,
     val save: TemplateSaveStatus? = null,
     val savedTemplateId: String? = null,
+    val lostCreateName: String? = null,
     val onRetry: () -> Unit = {},
     val onNameChange: (String) -> Unit = {},
     val onAddField: () -> Unit = {},
@@ -58,7 +60,10 @@ data class TemplateFormUiState(
     val onMoveDown: (Int) -> Unit = {},
     val onSave: () -> Unit = {},
     val onRetrySave: () -> Unit = {},
-    val onEditForm: () -> Unit = {}
+    val onEditForm: () -> Unit = {},
+    val onUseLostCreate: () -> Unit = {},
+    val onCreateNew: () -> Unit = {},
+    val onLostCreateDismiss: () -> Unit = {}
 ) {
     /** The user changed something, so leaving the form asks first. */
     val hasChanges: Boolean get() = draft != null && draft != original

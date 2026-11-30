@@ -165,6 +165,10 @@
     <string name="collection_form_edit_form">Back to the form</string>
     <string name="collection_form_save_partial">The collection is on the server, but without its image. Try again to send the image.</string>
     <string name="collection_form_save_unfinished">The save did not finish.</string>
+    <string name="lost_create_title">Already saved?</string>
+    <string name="lost_create_text">“%1$s” is on the server. The save that failed may have made it there before the connection broke.</string>
+    <string name="lost_create_use">Use it</string>
+    <string name="lost_create_new">Make a new one</string>
     <string name="collection_form_save_error_network">Saving failed: the server does not answer. Check the network connection.</string>
     <string name="collection_form_save_error_http">Saving failed: the server answered with an error (HTTP %1$d).</string>
     <string name="collection_form_save_error_quota">Uploading the image failed with HTTP 500. A likely cause: your upload quota on the server is full.</string>

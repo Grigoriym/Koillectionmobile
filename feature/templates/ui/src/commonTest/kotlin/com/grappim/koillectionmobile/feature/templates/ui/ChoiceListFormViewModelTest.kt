@@ -346,6 +346,98 @@ class ChoiceListFormViewModelTest {
         assertEquals(4, restored.draft.choices.map { it.id }.toSet().size)
     }
 
+    /** A new "Genres" whose create answer was lost: the server has it, the form does not know. */
+    private fun lostCreate(): ChoiceListFormViewModel {
+        val sut = createSut()
+        sut.uiState.value.onNameChange("Genres")
+        sut.addChoice("Fiction")
+        queueWrite().complete(Result.failure(KoillectionError.Network(IllegalStateException("timeout"))))
+        sut.uiState.value.onSave()
+        repository.choiceListWrites.removeFirst()
+        sut.uiState.value.onActionErrorDismiss()
+        return sut
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `a save after a lost create answer asks and Use it leaves without a second create`() = runTest {
+        var changes = 0
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            choiceListChanges.changed.collect { changes++ }
+        }
+        val sut = lostCreate()
+        repository.choiceLists.addLast(CompletableDeferred(Result.success(listOf(formats, genres))))
+
+        sut.uiState.value.onSave()
+
+        assertEquals("Genres", sut.uiState.value.lostCreateName)
+        assertFalse(sut.uiState.value.isSaving)
+        sut.uiState.value.onUseLostCreate()
+
+        assertEquals(1, repository.choiceListWriteCalls.size)
+        assertTrue(sut.uiState.value.isDone)
+        assertEquals(1, changes)
+    }
+
+    @Test
+    fun `Make a new one after a lost create answer sends the create again`() {
+        val sut = lostCreate()
+        repository.choiceLists.addLast(CompletableDeferred(Result.success(listOf(genres))))
+        sut.uiState.value.onSave()
+
+        queueWrite().complete(Result.success(genres))
+        sut.uiState.value.onCreateNew()
+
+        assertEquals(null, sut.uiState.value.lostCreateName)
+        assertEquals(2, repository.choiceListWriteCalls.size)
+        assertTrue(sut.uiState.value.isDone)
+    }
+
+    @Test
+    fun `a save after a lost create answer with no match creates without asking`() {
+        val sut = lostCreate()
+        repository.choiceLists.addLast(CompletableDeferred(Result.success(listOf(formats))))
+        queueWrite().complete(Result.success(genres))
+
+        sut.uiState.value.onSave()
+
+        assertEquals(null, sut.uiState.value.lostCreateName)
+        assertEquals(2, repository.choiceListWriteCalls.size)
+        assertTrue(sut.uiState.value.isDone)
+    }
+
+    @Test
+    fun `a create stopped by process death asks on the next save`() {
+        val first = createSut()
+        first.uiState.value.onNameChange("Genres")
+        first.addChoice("Fiction")
+        queueWrite()
+        first.uiState.value.onSave()
+
+        val restored = createSut()
+        repository.choiceLists.addLast(CompletableDeferred(Result.success(listOf(genres))))
+        restored.uiState.value.onSave()
+
+        assertEquals("Genres", restored.uiState.value.lostCreateName)
+        assertEquals(1, repository.choiceListWriteCalls.size)
+    }
+
+    @Test
+    fun `a create refused with a 4xx answer is sent again without a lookup`() {
+        val sut = createSut()
+        sut.uiState.value.onNameChange("Genres")
+        sut.addChoice("Fiction")
+        queueWrite().complete(Result.failure(KoillectionError.Validation(null)))
+        sut.uiState.value.onSave()
+        repository.choiceListWrites.removeFirst()
+        queueWrite().complete(Result.success(genres))
+
+        sut.uiState.value.onSave()
+
+        assertEquals(0, repository.choiceListCalls)
+        assertTrue(sut.uiState.value.isDone)
+    }
+
     private val genres = ChoiceList(GENRES_ID, "Genres", listOf("Fiction", "Poetry"))
     private val formats = ChoiceList("formats", "Formats", listOf("Ebook"))
 

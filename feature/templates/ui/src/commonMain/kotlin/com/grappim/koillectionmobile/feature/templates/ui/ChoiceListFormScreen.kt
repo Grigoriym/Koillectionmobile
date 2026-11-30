@@ -44,6 +44,7 @@ import com.grappim.kit.uikit.widgets.topbar.TopBarActionTextButton
 import com.grappim.kit.uikit.widgets.topbar.TopBarActionVectorButton
 import com.grappim.kit.uikit.widgets.topbar.TopBarConfig
 import com.grappim.koillectionmobile.core.ui.EmptyOrError
+import com.grappim.koillectionmobile.core.ui.LostCreateDialog
 import com.grappim.koillectionmobile.strings.RString
 import com.grappim.koillectionmobile.strings.generated.resources.choice_list_delete
 import com.grappim.koillectionmobile.strings.generated.resources.choice_list_delete_text
@@ -162,6 +163,12 @@ fun ChoiceListFormScreen(
             }
         )
     }
+    LostCreateDialog(
+        name = uiState.lostCreateName,
+        onUse = uiState.onUseLostCreate,
+        onCreateNew = uiState.onCreateNew,
+        onDismiss = uiState.onLostCreateDismiss
+    )
     if (uiState.actionError.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = uiState.onActionErrorDismiss,

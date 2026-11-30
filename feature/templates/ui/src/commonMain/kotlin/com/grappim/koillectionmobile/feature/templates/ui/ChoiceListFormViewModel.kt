@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
 import com.grappim.koillectionmobile.core.domain.KoillectionError
 import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
+import com.grappim.koillectionmobile.core.domain.mayHaveCreated
+import com.grappim.koillectionmobile.core.domain.newestIdNamed
 import com.grappim.koillectionmobile.core.ui.toMessage
+import com.grappim.koillectionmobile.feature.templates.domain.ChoiceList
 import com.grappim.koillectionmobile.feature.templates.domain.ChoiceListChanges
 import com.grappim.koillectionmobile.feature.templates.domain.TemplatesRepository
 import com.grappim.koillectionmobile.strings.RString
@@ -34,7 +37,9 @@ import org.koin.core.annotation.KoinViewModel
  * The list is read once. The loaded values and the edits are kept in [savedStateHandle], so after a
  * process death the form shows the edits and does not read the list again.
  *
- * The save is one call: the whole list, names trimmed. The delete asks first on the screen;
+ * The save is one call: the whole list, names trimmed. A create whose answer was lost may have
+ * made the list anyway (M14.18). The next save then looks for the newest list with the same name
+ * and asks whether it is that one ([ChoiceListFormUiState.lostCreateName]). The delete asks first on the screen;
  * [ChoiceListFormUiState.onDelete] is the confirmed delete. After a save or a delete the screens
  * that show choice lists read them again ([ChoiceListChanges]).
  */
@@ -50,6 +55,13 @@ class ChoiceListFormViewModel(
         savedStateHandle.get<String>(FORM_KEY)?.let { json.decodeFromString<SavedChoiceListForm>(it) }
 
     private var nextId = saved?.draft?.choices?.maxOfOrNull { it.id }?.plus(1) ?: 0
+
+    /** A create was sent and no answer said whether it made the list. Kept across process death. */
+    private var createUnknown: Boolean
+        get() = savedStateHandle.get<Boolean>(CREATE_UNKNOWN_KEY) ?: false
+        set(value) {
+            savedStateHandle[CREATE_UNKNOWN_KEY] = value
+        }
 
     private val _uiState = MutableStateFlow(
         ChoiceListFormUiState(
@@ -68,7 +80,10 @@ class ChoiceListFormViewModel(
             onMoveDown = { move(it, 1) },
             onSave = ::save,
             onDelete = ::delete,
-            onActionErrorDismiss = ::dismissActionError
+            onActionErrorDismiss = ::dismissActionError,
+            onUseLostCreate = ::useLostCreate,
+            onCreateNew = ::createNew,
+            onLostCreateDismiss = ::dismissLostCreate
         )
     )
     val uiState: StateFlow<ChoiceListFormUiState> = _uiState.asStateFlow()
@@ -145,7 +160,7 @@ class ChoiceListFormViewModel(
         val choices = draft.choices.map { it.value.trim() }
         viewModelScope.launch {
             val result = if (choiceListId == null) {
-                templatesRepository.createChoiceList(name, choices)
+                create(name, choices) ?: return@launch
             } else {
                 templatesRepository.editChoiceList(choiceListId, name, choices)
             }
@@ -158,6 +173,44 @@ class ChoiceListFormViewModel(
             }
             result.onSuccess { choiceListChanges.notifyChanged() }
         }
+    }
+
+    /**
+     * Creates the list, or returns null when the form asks first: a lost create may have made a
+     * list named [name], and one is on the server.
+     */
+    private suspend fun create(name: String, choices: List<String>): Result<ChoiceList>? {
+        if (createUnknown) {
+            val lists = templatesRepository.getChoiceLists().getOrElse { return Result.failure(it) }
+            if (lists.newestIdNamed(name, nameOf = { it.name }, idOf = { it.id }) != null) {
+                _uiState.update { it.copy(isSaving = false, lostCreateName = name) }
+                return null
+            }
+        }
+        createUnknown = true
+        return templatesRepository.createChoiceList(name, choices)
+            .onSuccess { createUnknown = false }
+            .onFailure { createUnknown = it.mayHaveCreated() }
+    }
+
+    /** The list of the question is the one the lost create made: the save is done. */
+    private fun useLostCreate() {
+        if (_uiState.value.lostCreateName == null) return
+        createUnknown = false
+        _uiState.update { it.copy(lostCreateName = null, isDone = true) }
+        choiceListChanges.notifyChanged()
+    }
+
+    /** The list of the question is another one: the save makes a new list. */
+    private fun createNew() {
+        if (_uiState.value.lostCreateName == null) return
+        createUnknown = false
+        _uiState.update { it.copy(lostCreateName = null) }
+        save()
+    }
+
+    private fun dismissLostCreate() {
+        _uiState.update { it.copy(lostCreateName = null) }
     }
 
     private fun delete() {
@@ -194,5 +247,6 @@ private data class SavedChoiceListForm(val original: ChoiceListDraft, val draft:
 private val EMPTY = ChoiceListDraft(name = "", choices = emptyList())
 
 private const val FORM_KEY = "choice_list_form"
+private const val CREATE_UNKNOWN_KEY = "choice_list_create_unknown"
 
 private val json = Json { ignoreUnknownKeys = true }

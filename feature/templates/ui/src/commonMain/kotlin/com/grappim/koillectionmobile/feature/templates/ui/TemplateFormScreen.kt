@@ -51,6 +51,7 @@ import com.grappim.kit.uikit.widgets.topbar.NavigationIconConfig
 import com.grappim.kit.uikit.widgets.topbar.TopBarActionTextButton
 import com.grappim.kit.uikit.widgets.topbar.TopBarConfig
 import com.grappim.koillectionmobile.core.ui.EmptyOrError
+import com.grappim.koillectionmobile.core.ui.LostCreateDialog
 import com.grappim.koillectionmobile.feature.templates.domain.ChoiceList
 import com.grappim.koillectionmobile.strings.RString
 import com.grappim.koillectionmobile.strings.generated.resources.collection_form_discard
@@ -133,6 +134,12 @@ private fun TemplateFormContent(
             onBack()
         }, onDismiss = { isDiscardShown = false })
     }
+    LostCreateDialog(
+        name = uiState.lostCreateName,
+        onUse = uiState.onUseLostCreate,
+        onCreateNew = uiState.onCreateNew,
+        onDismiss = uiState.onLostCreateDismiss
+    )
     val topBarController = LocalTopBarConfig.current
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnSave by rememberUpdatedState(uiState.onSave)

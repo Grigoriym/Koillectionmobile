@@ -45,6 +45,7 @@ import com.grappim.kit.uikit.widgets.topbar.TopBarActionTextButton
 import com.grappim.kit.uikit.widgets.topbar.TopBarConfig
 import com.grappim.koillectionmobile.core.photos.PhotoPreview
 import com.grappim.koillectionmobile.core.photos.rememberPhotoSources
+import com.grappim.koillectionmobile.core.ui.LostCreateDialog
 import com.grappim.koillectionmobile.strings.RString
 import com.grappim.koillectionmobile.strings.generated.resources.add_item_add_field
 import com.grappim.koillectionmobile.strings.generated.resources.add_item_apply_template
@@ -94,6 +95,12 @@ private fun AddItemContent(uiState: AddItemUiState, onBack: () -> Unit, modifier
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = uiState.hasInput,
         onBackCompleted = { isDiscardShown = true }
+    )
+    LostCreateDialog(
+        name = uiState.lostCreateName,
+        onUse = uiState.onUseLostCreate,
+        onCreateNew = uiState.onCreateNew,
+        onDismiss = uiState.onLostCreateDismiss
     )
     uiState.templatePicker?.let { picker ->
         TemplatePickerDialog(

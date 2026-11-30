@@ -35,12 +35,6 @@ cold session can act on it. Delete an entry when it's fixed.
   its files behind: M3.6 found three such files from M3.5 on the emulator. Fix option: on app
   start, delete files in `cache/photos/` that no saved draft names (or older than a day).
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.21.
-- 2026-11-15 (M3.6) — A `createItem` whose response is lost (a timeout after the server created
-  the item) leaves no item id in `AddItemState`, so "Try again" creates a second item.
-  `AddItemUseCaseImpl.addItem` in `feature/items/domain/.../AddItemUseCase.kt`. The server has
-  no idempotency key. Fix option: before a retry with no item id, look for a new item of the same
-  name in the collection, or ask the user.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.18.
 - 2026-11-16 (M4.1) — The local network permission is not checked on an API 37 device. The
   `koil37` AVD crashes (`docs/machine.local.md`), and the user chose to skip that pass. Open:
   denied at Log in gives `login_error_local_network_denied` and sends no request; allowed logs in;
@@ -80,16 +74,12 @@ cold session can act on it. Delete an entry when it's fixed.
   bug against any step: M2 never asked for it. Decide in M14.1 whether the screen gets a header
   image.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.26.
-- 2026-11-18 (M8.4) — Two edge cases of the template save, left as they are.
-  (1) A field changed from `choice-list` to another type keeps its choice list on the server:
+- 2026-11-18 (M8.4) — An edge case of the template save, left as it is.
+  A field changed from `choice-list` to another type keeps its choice list on the server:
   `SaveTemplateUseCaseImpl.patch` sends no `choiceList`, and `editField` cannot send an explicit
   null (M8.1 note, `FieldPatchDto`). The web UI may still show the link. Fix option: a nullable
   `choiceList` that the patch DTO sends as `null` on purpose.
-  (2) A new template whose `POST /api/templates` answer was lost has no known id, so the retry
-  (`TemplateFormViewModel.runSave`, `record.createdId == null`) creates a second template. The
-  new-collection form has the same gap, and so has the M8.5 choice list form
-  (`ChoiceListFormViewModel.save`: a create stopped by a process death is sent again).
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.20 for (1), M14.18 for (2).
+  Verdict (user, 2026-11-25, M14.1): fix before release, M14.20.
 - 2026-11-25 (M12.5) — `fixtures/seed.py` does not make the same inventory ticks on each run.
   `seed_inventories` (`fixtures/seed.py:141`) ticks three items, and the server's tick regex also
   ticks every later item in `content` (plan §2, "Inventory ticks"). The item order in `content`

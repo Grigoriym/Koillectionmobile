@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.logger.logcat
 import com.grappim.kit.uikit.NativeText
+import com.grappim.koillectionmobile.core.domain.mayHaveCreated
+import com.grappim.koillectionmobile.core.domain.newestIdNamed
 import com.grappim.koillectionmobile.core.form.FormPhoto
 import com.grappim.koillectionmobile.core.form.FormSaveStatus
 import com.grappim.koillectionmobile.core.form.toSaveMessage
@@ -38,6 +40,10 @@ import org.koin.core.annotation.KoinViewModel
  * the collection exists, its id is kept there too, so a retry after a process death uploads the
  * image to it and never creates a second collection.
  *
+ * A create whose answer was lost may have made the collection anyway (M14.18). The next try then
+ * looks for the newest collection with the same title next to it. If there is one, the form asks
+ * whether to use it or to make a new one ([NewCollectionUiState.lostCreateName]).
+ *
  * The photo is a cache file ([PhotoFiles]). It is deleted when it is removed or replaced, after a
  * successful save, and when the form leaves the back stack ([onCleared]).
  *
@@ -63,6 +69,9 @@ class NewCollectionViewModel(
     /** The image bytes of the last save attempt, so a retry does not prepare the photo again. */
     private var pendingImage: ByteArray? = null
 
+    /** The collection that the open `LostCreateDialog` question is about. */
+    private var lostCreateId: String? = null
+
     private val _uiState = MutableStateFlow(
         NewCollectionUiState(
             title = draft.title,
@@ -82,7 +91,10 @@ class NewCollectionViewModel(
             onPhotoRemove = ::removePhoto,
             onSave = ::save,
             onRetrySave = ::retrySave,
-            onEditForm = ::editForm
+            onEditForm = ::editForm,
+            onUseLostCreate = ::useLostCreate,
+            onCreateNew = ::createNew,
+            onLostCreateDismiss = ::dismissLostCreate
         )
     )
     val uiState: StateFlow<NewCollectionUiState> = _uiState.asStateFlow()
@@ -174,13 +186,7 @@ class NewCollectionViewModel(
 
             val id = record.createdId ?: run {
                 _uiState.update { it.copy(save = sending(total)) }
-                val created = collectionsRepository.createCollection(form.title.trim(), parentId)
-                    .getOrElse {
-                        fail(it.toSaveMessage(uploadFailed = false))
-                        return@launch
-                    }
-                keepRecord(NewCollectionRecord(createdId = created.id))
-                created.id
+                createCollection(form.title.trim()) ?: return@launch
             }
 
             if (image != null) {
@@ -197,6 +203,64 @@ class NewCollectionViewModel(
             collectionListChanges.notifyChanged(parentId)
             _uiState.update { it.copy(savedCollectionId = id) }
         }
+    }
+
+    /**
+     * Creates the collection and returns its id, or null when the save stopped. After a create
+     * whose answer was lost, a collection with [title] next to it stops the save with a question.
+     */
+    private suspend fun createCollection(title: String): String? {
+        if (record.createUnknown) {
+            val siblings = if (parentId == null) {
+                collectionsRepository.getCollections().map { all -> all.filter { it.parentId == null } }
+            } else {
+                collectionsRepository.getChildren(parentId)
+            }
+            val foundId = siblings
+                .getOrElse {
+                    fail(it.toSaveMessage(uploadFailed = false))
+                    return null
+                }
+                .newestIdNamed(title, nameOf = { it.title }, idOf = { it.id })
+            if (foundId != null) {
+                lostCreateId = foundId
+                fail(NativeText.Resource(RString.collection_form_save_unfinished))
+                _uiState.update { it.copy(lostCreateName = title) }
+                return null
+            }
+        }
+        keepRecord(record.copy(createUnknown = true))
+        val created = collectionsRepository.createCollection(title, parentId).getOrElse {
+            keepRecord(record.copy(createUnknown = it.mayHaveCreated()))
+            fail(it.toSaveMessage(uploadFailed = false))
+            return null
+        }
+        keepRecord(NewCollectionRecord(createdId = created.id))
+        return created.id
+    }
+
+    /** The collection of the question is the one the lost create made: the save goes on with it. */
+    private fun useLostCreate() {
+        val id = lostCreateId ?: return
+        lostCreateId = null
+        keepRecord(record.copy(createdId = id, createUnknown = false))
+        _uiState.update { it.copy(lostCreateName = null) }
+        runSave()
+    }
+
+    /** The collection of the question is another one: the save makes a new collection. */
+    private fun createNew() {
+        if (lostCreateId == null) return
+        lostCreateId = null
+        keepRecord(record.copy(createUnknown = false))
+        _uiState.update { it.copy(lostCreateName = null) }
+        runSave()
+    }
+
+    /** No answer: the failed save stays, and the next try asks again. */
+    private fun dismissLostCreate() {
+        lostCreateId = null
+        _uiState.update { it.copy(lostCreateName = null) }
     }
 
     private fun sending(total: Int): FormSaveStatus = if (record.createdId == null) {
@@ -227,10 +291,15 @@ private data class NewCollectionDraft(val title: String = "", val photo: FormPho
 
 /**
  * What [NewCollectionViewModel] keeps of a save across process death: [createdId] once the
- * collection exists, and [savedCollectionId] once the save is done.
+ * collection exists, and [savedCollectionId] once the save is done. [createUnknown]: a create was
+ * sent and no answer said whether it made the collection.
  */
 @Serializable
-private data class NewCollectionRecord(val createdId: String? = null, val savedCollectionId: String? = null)
+private data class NewCollectionRecord(
+    val createdId: String? = null,
+    val savedCollectionId: String? = null,
+    val createUnknown: Boolean = false
+)
 
 private const val DRAFT_KEY = "new_collection_draft"
 private const val SAVE_KEY = "new_collection_save"

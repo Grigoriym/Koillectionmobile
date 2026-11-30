@@ -19,6 +19,7 @@ import com.grappim.koillectionmobile.core.form.FormImageSection
 import com.grappim.koillectionmobile.core.form.FormPhoto
 import com.grappim.koillectionmobile.core.form.FormSaveView
 import com.grappim.koillectionmobile.core.form.FormScaffold
+import com.grappim.koillectionmobile.core.ui.LostCreateDialog
 import com.grappim.koillectionmobile.strings.RString
 import com.grappim.koillectionmobile.strings.generated.resources.collection_form_discard_text
 import com.grappim.koillectionmobile.strings.generated.resources.collection_form_discard_title
@@ -51,6 +52,12 @@ fun NewCollectionScreen(
 
 @Composable
 private fun NewCollectionContent(uiState: NewCollectionUiState, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    LostCreateDialog(
+        name = uiState.lostCreateName,
+        onUse = uiState.onUseLostCreate,
+        onCreateNew = uiState.onCreateNew,
+        onDismiss = uiState.onLostCreateDismiss
+    )
     FormScaffold(
         topTitle = stringResource(RString.collection_form_new_title),
         hasInput = uiState.hasInput,

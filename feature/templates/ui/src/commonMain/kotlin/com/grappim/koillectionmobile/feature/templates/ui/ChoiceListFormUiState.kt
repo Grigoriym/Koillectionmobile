@@ -18,7 +18,8 @@ data class ChoiceListDraft(val name: String, val choices: List<FormChoice>)
  *
  * [isSaving] and [isDeleting] are true while that call runs. [actionError] is the message of a
  * failed save or delete. [isDone] is set once the save or the delete went through: the screen
- * then leaves.
+ * then leaves. [lostCreateName] is set while the form asks about a choice list that a lost create
+ * may have made (`LostCreateDialog`).
  */
 data class ChoiceListFormUiState(
     val isNew: Boolean = true,
@@ -30,6 +31,7 @@ data class ChoiceListFormUiState(
     val isDeleting: Boolean = false,
     val actionError: NativeText = NativeText.Empty,
     val isDone: Boolean = false,
+    val lostCreateName: String? = null,
     val onRetry: () -> Unit = {},
     val onNameChange: (String) -> Unit = {},
     val onAddChoice: () -> Unit = {},
@@ -39,7 +41,10 @@ data class ChoiceListFormUiState(
     val onMoveDown: (Int) -> Unit = {},
     val onSave: () -> Unit = {},
     val onDelete: () -> Unit = {},
-    val onActionErrorDismiss: () -> Unit = {}
+    val onActionErrorDismiss: () -> Unit = {},
+    val onUseLostCreate: () -> Unit = {},
+    val onCreateNew: () -> Unit = {},
+    val onLostCreateDismiss: () -> Unit = {}
 ) {
     val isBusy: Boolean get() = isSaving || isDeleting || isDone
 

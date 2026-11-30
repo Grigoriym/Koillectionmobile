@@ -8,6 +8,8 @@ kotlin {
         commonMain.dependencies {
             // `AddItemUseCase` sets the new item's tags.
             implementation(projects.feature.tags.domain)
+            // `mayHaveCreated` and `newestIdNamed` for a create whose answer was lost.
+            implementation(projects.core.domain)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

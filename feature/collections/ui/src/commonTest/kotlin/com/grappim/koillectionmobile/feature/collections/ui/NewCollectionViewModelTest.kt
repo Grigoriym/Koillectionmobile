@@ -274,11 +274,110 @@ class NewCollectionViewModelTest {
         assertEquals(NEW_ID, restored.uiState.value.savedCollectionId)
     }
 
+    @Test
+    fun `a retry after a lost create answer asks and Use it uploads to that collection without a second create`() {
+        val sut = createSut()
+        sut.uiState.value.onTitleChange("Novels")
+        sut.uiState.value.onPhotosAdd(listOf(PHOTO))
+        collections.stored += OLD_NOVELS
+        collections.loseAnswer = true
+
+        sut.uiState.value.onSave()
+        collections.loseAnswer = false
+        sut.uiState.value.onRetrySave()
+
+        assertEquals("Novels", sut.uiState.value.lostCreateName)
+        assertEquals(listOf(PARENT_ID), collections.childrenCalls)
+        assertEquals(1, collections.createCalls.size)
+        sut.uiState.value.onUseLostCreate()
+
+        assertNull(sut.uiState.value.lostCreateName)
+        assertEquals(1, collections.createCalls.size)
+        assertEquals(listOf(NEW_ID), collections.uploadCalls.map { it.id })
+        assertEquals(NEW_ID, sut.uiState.value.savedCollectionId)
+    }
+
+    @Test
+    fun `Make a new one after a lost create answer creates the collection again`() {
+        val sut = createSut()
+        sut.uiState.value.onTitleChange("Novels")
+        collections.loseAnswer = true
+        sut.uiState.value.onSave()
+        collections.loseAnswer = false
+        sut.uiState.value.onRetrySave()
+
+        sut.uiState.value.onCreateNew()
+
+        assertNull(sut.uiState.value.lostCreateName)
+        assertEquals(2, collections.createCalls.size)
+        assertEquals(NEW_ID, sut.uiState.value.savedCollectionId)
+    }
+
+    @Test
+    fun `a retry after a lost create answer with no match on the server creates without asking`() {
+        val sut = createSut(parentId = null)
+        sut.uiState.value.onTitleChange("Novels")
+        collections.stored += NEW.copy(id = "child-novels", parentId = PARENT_ID)
+        collections.createAnswer = { Result.failure(KoillectionError.Server(504, null)) }
+        sut.uiState.value.onSave()
+        collections.createAnswer = { Result.success(NEW) }
+
+        sut.uiState.value.onRetrySave()
+
+        assertNull(sut.uiState.value.lostCreateName)
+        assertEquals(2, collections.createCalls.size)
+        assertEquals(NEW_ID, sut.uiState.value.savedCollectionId)
+    }
+
+    @Test
+    fun `a create refused with a 4xx answer is sent again without a lookup`() {
+        val sut = createSut()
+        sut.uiState.value.onTitleChange("Novels")
+        collections.createAnswer = { Result.failure(KoillectionError.Validation(null)) }
+        sut.uiState.value.onSave()
+        collections.createAnswer = { Result.success(NEW) }
+
+        sut.uiState.value.onRetrySave()
+
+        assertTrue(collections.childrenCalls.isEmpty())
+        assertEquals(2, collections.createCalls.size)
+        assertEquals(NEW_ID, sut.uiState.value.savedCollectionId)
+    }
+
+    @Test
+    fun `a create stopped by process death asks on the next save`() {
+        val first = createSut()
+        first.uiState.value.onTitleChange("Novels")
+        collections.createAnswer = { CompletableDeferred<Result<Collection>>().await() }
+        first.uiState.value.onSave()
+        collections.stored += NEW
+
+        val restored =
+            createSut(
+                handle = SavedStateHandle(
+                    savedStateHandle.keys().associateWith {
+                        savedStateHandle.get<Any>(it)
+                    }
+                )
+            )
+        restored.uiState.value.onSave()
+
+        assertEquals("Novels", restored.uiState.value.lostCreateName)
+        assertEquals(1, collections.createCalls.size)
+    }
+
     private class Upload(val id: String, val bytes: ByteArray, val mimeType: String)
 
     private class FakeCollectionsRepository : CollectionsRepository {
         val createCalls = mutableListOf<Pair<String, String?>>()
         var createAnswer: suspend () -> Result<Collection> = { Result.success(NEW) }
+
+        /** The collections on the server, as the list calls return them. */
+        val stored = mutableListOf<Collection>()
+
+        /** The create stores [NEW] on the server, then the answer is lost (a timeout). */
+        var loseAnswer = false
+        val childrenCalls = mutableListOf<String>()
         val uploadCalls = mutableListOf<Upload>()
         var uploadAnswer: suspend () -> Result<Collection> = { Result.success(NEW) }
 
@@ -286,6 +385,10 @@ class NewCollectionViewModelTest {
 
         override suspend fun createCollection(title: String, parentId: String?): Result<Collection> {
             createCalls += title to parentId
+            if (loseAnswer) {
+                stored += NEW
+                return Result.failure(KoillectionError.Network(IllegalStateException("timeout")))
+            }
             return createAnswer()
         }
 
@@ -299,11 +402,14 @@ class NewCollectionViewModelTest {
             return uploadAnswer()
         }
 
-        override suspend fun getCollections(): Result<List<Collection>> = error("not used")
+        override suspend fun getCollections(): Result<List<Collection>> = Result.success(stored.toList())
 
         override suspend fun getCollection(id: String): Result<Collection> = error("not used")
 
-        override suspend fun getChildren(id: String): Result<List<Collection>> = error("not used")
+        override suspend fun getChildren(id: String): Result<List<Collection>> {
+            childrenCalls += id
+            return Result.success(stored.filter { it.parentId == id })
+        }
 
         override suspend fun countItems(id: String): Result<Int> = error("not used")
 
@@ -338,5 +444,8 @@ class NewCollectionViewModelTest {
         const val OTHER_PHOTO = "content://photos/2"
         const val THIRD_PHOTO = "content://photos/3"
         val NEW = Collection(id = NEW_ID, title = "Novels", parentId = PARENT_ID, color = null, imageUrl = null)
+
+        /** An older collection with the same title: its id sorts before [NEW_ID]. */
+        val OLD_NOVELS = NEW.copy(id = "a-novels")
     }
 }

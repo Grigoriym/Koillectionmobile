@@ -397,6 +397,69 @@ class AddItemSaveTest {
         assertEquals("Jörn Uhl", restored.uiState.value.name)
     }
 
+    /** The use case finds item [FOUND_ID] that a lost create may have made. */
+    private fun foundLostCreate(): AddItemViewModel {
+        useCase.answer = { _, state, _ -> AddItemResult.FoundLostCreate(FOUND_ID, state) }
+        val sut = createSut()
+        sut.fillForm()
+        sut.uiState.value.onSave()
+        useCase.answer = { _, _, _ -> AddItemResult.Success(FOUND_ID) }
+        return sut
+    }
+
+    @Test
+    fun `a found lost create asks and Use it sends the rest to that item`() {
+        val sut = foundLostCreate()
+
+        assertEquals("Jörn Uhl", sut.uiState.value.lostCreateName)
+        assertIs<SaveStatus.Failed>(sut.uiState.value.save)
+        sut.uiState.value.onUseLostCreate()
+
+        assertNull(sut.uiState.value.lostCreateName)
+        assertEquals(AddItemState(itemId = FOUND_ID), useCase.calls.last().second)
+        assertEquals(FOUND_ID, sut.uiState.value.savedItemId)
+    }
+
+    @Test
+    fun `Make a new one after a found lost create sends the create again`() {
+        val sut = foundLostCreate()
+
+        sut.uiState.value.onCreateNew()
+
+        assertNull(sut.uiState.value.lostCreateName)
+        assertEquals(AddItemState(), useCase.calls.last().second)
+        assertEquals(2, useCase.calls.size)
+    }
+
+    @Test
+    fun `a dismissed question keeps the failed save and sends nothing`() {
+        val sut = foundLostCreate()
+
+        sut.uiState.value.onLostCreateDismiss()
+        sut.uiState.value.onUseLostCreate()
+
+        assertNull(sut.uiState.value.lostCreateName)
+        assertIs<SaveStatus.Failed>(sut.uiState.value.save)
+        assertEquals(1, useCase.calls.size)
+    }
+
+    @Test
+    fun `a create cut by process death is still unknown on the next save`() {
+        useCase.answer = { _, _, onProgress ->
+            onProgress(AddItemProgress(done = 0, total = 9, state = AddItemState(createUnknown = true)))
+            CompletableDeferred<AddItemResult>().await()
+        }
+        val first = createSut()
+        first.fillForm()
+        first.uiState.value.onSave()
+
+        val restored = createSut()
+        useCase.answer = { _, _, _ -> AddItemResult.Success("item-1") }
+        restored.uiState.value.onSave()
+
+        assertEquals(AddItemState(createUnknown = true), useCase.calls.last().second)
+    }
+
     @Test
     fun `a ViewModel restored after the save opens the item and sends nothing`() {
         val sut = createSut()
@@ -434,6 +497,7 @@ class AddItemSaveTest {
 
     private companion object {
         const val COLLECTION_ID = "books"
+        const val FOUND_ID = "item-found"
         val NOVEL = Tag(id = "novel", label = "Novel", description = null, categoryId = null)
         val GERMAN = Tag(id = "german", label = "German", description = null, categoryId = null)
     }

@@ -93,6 +93,9 @@ class AddItemViewModel(
     /** The item of the last save attempt, so a retry sends the same item without preparing the photos again. */
     private var pendingItem: NewItem? = null
 
+    /** The item that the open `LostCreateDialog` question is about. */
+    private var lostCreateId: String? = null
+
     private var nextFieldId = (draft.fields.maxOfOrNull { it.id } ?: -1) + 1
     private var nextPhotoId = (draft.photos.maxOfOrNull { it.id } ?: -1) + 1
     private var nextSlotId = (draft.imageSlots.maxOfOrNull { it.id } ?: -1) + 1
@@ -140,6 +143,9 @@ class AddItemViewModel(
             onSave = ::save,
             onRetrySave = ::retrySave,
             onEditForm = ::editForm,
+            onUseLostCreate = ::useLostCreate,
+            onCreateNew = ::createNew,
+            onLostCreateDismiss = ::dismissLostCreate,
             savedItemId = saveRecord?.savedItemId,
             save = if (saveRecord?.itemId != null && saveRecord.savedItemId == null) {
                 SaveStatus.Failed(NativeText.Resource(RString.add_item_save_unfinished), isPartial = true)
@@ -407,7 +413,8 @@ class AddItemViewModel(
     private fun save() {
         val state = _uiState.value
         if (!state.canSave || state.save != null) return
-        checkpoint = AddItemState()
+        // An earlier create whose answer was lost stays unknown: the save looks for its item first.
+        checkpoint = AddItemState(createUnknown = checkpoint.createUnknown)
         pendingItem = null
         runSave()
     }
@@ -456,18 +463,49 @@ class AddItemViewModel(
                     keepCheckpoint(result.state)
                     fail(result.error.toSaveMessage(uploadFailed = result.state.isAtUpload(newItem)))
                 }
+
+                is AddItemResult.FoundLostCreate -> {
+                    keepCheckpoint(result.state)
+                    lostCreateId = result.itemId
+                    fail(NativeText.Resource(RString.add_item_save_unfinished))
+                    _uiState.update { it.copy(lostCreateName = newItem.name) }
+                }
             }
         }
+    }
+
+    /** The item of the question is the one the lost create made: the save sends the rest to it. */
+    private fun useLostCreate() {
+        val id = lostCreateId ?: return
+        lostCreateId = null
+        keepCheckpoint(checkpoint.copy(itemId = id, createUnknown = false))
+        _uiState.update { it.copy(lostCreateName = null) }
+        runSave()
+    }
+
+    /** The item of the question is another one: the save makes a new item. */
+    private fun createNew() {
+        if (lostCreateId == null) return
+        lostCreateId = null
+        keepCheckpoint(checkpoint.copy(createUnknown = false))
+        _uiState.update { it.copy(lostCreateName = null) }
+        runSave()
+    }
+
+    /** No answer: the failed save stays, and the next try asks again. */
+    private fun dismissLostCreate() {
+        lostCreateId = null
+        _uiState.update { it.copy(lostCreateName = null) }
     }
 
     private fun fail(message: NativeText) {
         _uiState.update { it.copy(save = SaveStatus.Failed(message, isPartial = checkpoint.itemId != null)) }
     }
 
-    /** Keeps [state] here and, once the item exists, in saved state. */
+    /** Keeps [state] here and in saved state. */
     private fun keepCheckpoint(state: AddItemState) {
         checkpoint = state
-        if (state.itemId != null) savedStateHandle[SAVE_KEY] = json.encodeToString(SaveRecord.of(state))
+        savedStateHandle[SAVE_KEY] = json.encodeToString(SaveRecord.of(state))
     }
 
     /** Throws when a photo cannot be prepared. */
@@ -543,8 +581,8 @@ private const val DEFAULT_TEMPLATE_KEY = "add_item_default_template_done"
 private const val TAG = "AddItemViewModel"
 
 /**
- * What [AddItemViewModel] keeps of a save across process death: the [AddItemState] fields once
- * the item exists, and [savedItemId] once the save is done.
+ * What [AddItemViewModel] keeps of a save across process death: the [AddItemState] fields, and
+ * [savedItemId] once the save is done.
  */
 @Serializable
 private data class SaveRecord(
@@ -554,9 +592,18 @@ private data class SaveRecord(
     val imageFieldIds: List<String> = emptyList(),
     val imageFieldsUploaded: Int = 0,
     val tagsDone: Boolean = false,
-    val savedItemId: String? = null
+    val savedItemId: String? = null,
+    val createUnknown: Boolean = false
 ) {
-    fun toState() = AddItemState(itemId, textFieldsDone, mainImageDone, imageFieldIds, imageFieldsUploaded, tagsDone)
+    fun toState() = AddItemState(
+        itemId,
+        textFieldsDone,
+        mainImageDone,
+        imageFieldIds,
+        imageFieldsUploaded,
+        tagsDone,
+        createUnknown
+    )
 
     companion object {
         fun of(state: AddItemState) = SaveRecord(
@@ -565,7 +612,8 @@ private data class SaveRecord(
             mainImageDone = state.mainImageDone,
             imageFieldIds = state.imageFieldIds,
             imageFieldsUploaded = state.imageFieldsUploaded,
-            tagsDone = state.tagsDone
+            tagsDone = state.tagsDone,
+            createUnknown = state.createUnknown
         )
     }
 }

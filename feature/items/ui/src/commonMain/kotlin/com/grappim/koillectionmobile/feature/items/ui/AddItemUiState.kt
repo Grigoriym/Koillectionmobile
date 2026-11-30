@@ -73,7 +73,8 @@ sealed interface SaveStatus {
  * [skippedTemplateFields] are the fields of the last applied template that the form cannot fill.
  * [defaultTemplateError] is set when the collection's default template failed to load; the rest of
  * the form still works.
- * [savedItemId] is set once the item is saved: the screen then opens it.
+ * [savedItemId] is set once the item is saved: the screen then opens it. [lostCreateName] is set
+ * while the form asks about an item that a lost create may have made (`LostCreateDialog`).
  */
 data class AddItemUiState(
     val name: String = "",
@@ -91,6 +92,7 @@ data class AddItemUiState(
     val defaultTemplateError: NativeText = NativeText.Empty,
     val save: SaveStatus? = null,
     val savedItemId: String? = null,
+    val lostCreateName: String? = null,
     val onNameChange: (String) -> Unit = {},
     val onAddField: () -> Unit = {},
     val onRemoveField: (Int) -> Unit = {},
@@ -122,7 +124,10 @@ data class AddItemUiState(
     val onRetryDefaultTemplate: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onRetrySave: () -> Unit = {},
-    val onEditForm: () -> Unit = {}
+    val onEditForm: () -> Unit = {},
+    val onUseLostCreate: () -> Unit = {},
+    val onCreateNew: () -> Unit = {},
+    val onLostCreateDismiss: () -> Unit = {}
 ) {
     /** The image slots with a photo: the save sends these and drops the others. */
     val filledSlots: List<ImageSlot>

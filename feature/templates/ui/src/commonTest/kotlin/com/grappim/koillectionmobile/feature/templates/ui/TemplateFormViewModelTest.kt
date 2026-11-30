@@ -340,6 +340,80 @@ class TemplateFormViewModelTest {
         assertNull(useCase.calls.last().original)
     }
 
+    /** A new "Book" whose create answer was lost: the server has it, the form does not know. */
+    private fun lostCreate(): TemplateFormViewModel {
+        val sut = createSut()
+        answerChoiceLists()
+        sut.uiState.value.onNameChange("Book")
+        sut.addField("Author")
+        queueResult().complete(
+            SaveTemplateResult.Failure(KoillectionError.Network(IllegalStateException("timeout")), templateId = null)
+        )
+        sut.uiState.value.onSave()
+        repository.templates.addLast(CompletableDeferred(Result.success(listOf(book))))
+        return sut
+    }
+
+    @Test
+    fun `a retry after a lost create answer asks and Use it sends the rest to that template`() {
+        val sut = lostCreate()
+
+        sut.uiState.value.onRetrySave()
+
+        assertEquals("Book", sut.uiState.value.lostCreateName)
+        assertEquals(1, useCase.calls.size)
+        queueResult().complete(SaveTemplateResult.Success(BOOK_ID))
+        sut.uiState.value.onUseLostCreate()
+
+        assertNull(sut.uiState.value.lostCreateName)
+        assertEquals(listOf(null, BOOK_ID), useCase.calls.map { it.retryId })
+        assertEquals(BOOK_ID, sut.uiState.value.savedTemplateId)
+    }
+
+    @Test
+    fun `Make a new one after a lost create answer creates the template again`() {
+        val sut = lostCreate()
+        sut.uiState.value.onRetrySave()
+
+        queueResult().complete(SaveTemplateResult.Success("second"))
+        sut.uiState.value.onCreateNew()
+
+        assertEquals(listOf<String?>(null, null), useCase.calls.map { it.retryId })
+        assertEquals("second", sut.uiState.value.savedTemplateId)
+    }
+
+    @Test
+    fun `a create stopped by process death asks on the retry`() {
+        val first = createSut()
+        answerChoiceLists()
+        first.uiState.value.onNameChange("Book")
+        queueResult()
+        first.uiState.value.onSave()
+
+        val restored = createSut()
+        repository.templates.addLast(CompletableDeferred(Result.success(listOf(book))))
+        restored.uiState.value.onRetrySave()
+
+        assertEquals("Book", restored.uiState.value.lostCreateName)
+        assertEquals(1, useCase.calls.size)
+    }
+
+    @Test
+    fun `a create refused with a 4xx answer is sent again without a lookup`() {
+        val sut = createSut()
+        answerChoiceLists()
+        sut.uiState.value.onNameChange("Book")
+        queueResult().complete(SaveTemplateResult.Failure(KoillectionError.Validation(null), templateId = null))
+        sut.uiState.value.onSave()
+
+        queueResult().complete(SaveTemplateResult.Success(BOOK_ID))
+        sut.uiState.value.onRetrySave()
+
+        assertEquals(0, repository.templateCalls)
+        assertEquals(listOf<String?>(null, null), useCase.calls.map { it.retryId })
+        assertEquals(BOOK_ID, sut.uiState.value.savedTemplateId)
+    }
+
     @Test
     fun `the form survives process death without reading the template again`() {
         val first = editSut()

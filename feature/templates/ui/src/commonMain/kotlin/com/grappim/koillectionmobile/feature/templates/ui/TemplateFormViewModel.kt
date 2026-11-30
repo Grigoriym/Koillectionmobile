@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
 import com.grappim.koillectionmobile.core.domain.KoillectionError
+import com.grappim.koillectionmobile.core.domain.mayHaveCreated
+import com.grappim.koillectionmobile.core.domain.newestIdNamed
 import com.grappim.koillectionmobile.core.ui.toMessage
 import com.grappim.koillectionmobile.feature.templates.domain.ChoiceList
 import com.grappim.koillectionmobile.feature.templates.domain.ChoiceListChanges
@@ -54,6 +56,10 @@ import org.koin.core.annotation.KoinViewModel
  * later one, after a process death too, is [SaveTemplateUseCase.retry] once the template id is
  * known, which reads the template again and sends only what still differs. On success the template
  * screens read the template again ([TemplateChanges]).
+ *
+ * A create whose answer was lost may have made the template anyway (M14.18). The next try then
+ * looks for the newest template with the same name. If there is one, the form asks whether to use
+ * it or to make a new one ([TemplateFormUiState.lostCreateName]).
  */
 @KoinViewModel
 class TemplateFormViewModel(
@@ -82,6 +88,9 @@ class TemplateFormViewModel(
 
     private var nextId = saved?.draft?.fields?.maxOfOrNull { it.id }?.plus(1) ?: 0
 
+    /** The template that the open `LostCreateDialog` question is about. */
+    private var lostCreateId: String? = null
+
     private val _uiState = MutableStateFlow(
         TemplateFormUiState(
             isNew = templateId == null,
@@ -100,6 +109,9 @@ class TemplateFormViewModel(
             onSave = ::save,
             onRetrySave = ::retrySave,
             onEditForm = ::editForm,
+            onUseLostCreate = ::useLostCreate,
+            onCreateNew = ::createNew,
+            onLostCreateDismiss = ::dismissLostCreate,
             // A save that a process death stopped: what went through is not known, so only a retry.
             save = if (record.isTried && record.savedId == null) {
                 TemplateSaveStatus.Failed(
@@ -248,6 +260,7 @@ class TemplateFormViewModel(
         keepRecord(record.copy(isTried = true))
         _uiState.update { it.copy(save = TemplateSaveStatus.Sending(0, 0)) }
         viewModelScope.launch {
+            if (knownId == null && record.createUnknown && askAboutLostCreate(edit.name)) return@launch
             val onProgress: (SaveTemplateProgress) -> Unit = { progress ->
                 if (progress.done > 0) hasSent = true
                 _uiState.update { it.copy(save = TemplateSaveStatus.Sending(progress.done, progress.total)) }
@@ -255,26 +268,76 @@ class TemplateFormViewModel(
             val result = if (isRetry) {
                 saveTemplateUseCase.retry(checkNotNull(knownId), snapshot, edit, onProgress)
             } else {
+                if (templateId == null) keepRecord(record.copy(createUnknown = true))
                 saveTemplateUseCase.save(snapshot, edit, onProgress)
             }
             when (result) {
                 is SaveTemplateResult.Success -> {
-                    keepRecord(record.copy(createdId = result.templateId, savedId = result.templateId))
+                    keepRecord(
+                        record.copy(createdId = result.templateId, savedId = result.templateId, createUnknown = false)
+                    )
                     templateChanges.notifyChanged(result.templateId)
                     _uiState.update { it.copy(savedTemplateId = result.templateId) }
                 }
 
-                is SaveTemplateResult.DuplicateName ->
+                is SaveTemplateResult.DuplicateName -> {
+                    // No call was sent.
+                    keepRecord(record.copy(createUnknown = false))
                     fail(NativeText.Arguments(RString.template_form_save_error_duplicate_name, listOf(result.name)))
+                }
 
                 is SaveTemplateResult.Failure -> {
                     if (templateId == null && result.templateId != null) {
-                        keepRecord(record.copy(createdId = result.templateId))
+                        keepRecord(record.copy(createdId = result.templateId, createUnknown = false))
+                    } else if (templateId == null) {
+                        keepRecord(record.copy(createUnknown = result.error.mayHaveCreated()))
                     }
                     fail(result.error.toSaveMessage())
                 }
             }
         }
+    }
+
+    /**
+     * After a create whose answer was lost: true when a template named [name] is on the server, so
+     * the save stops and the form asks. A failed read stops the save too.
+     */
+    private suspend fun askAboutLostCreate(name: String): Boolean {
+        val foundId = templatesRepository.getTemplates()
+            .getOrElse {
+                fail(it.toSaveMessage())
+                return true
+            }
+            .newestIdNamed(name, nameOf = { it.name }, idOf = { it.id })
+            ?: return false
+        lostCreateId = foundId
+        fail(NativeText.Resource(RString.collection_form_save_unfinished))
+        _uiState.update { it.copy(lostCreateName = name) }
+        return true
+    }
+
+    /** The template of the question is the one the lost create made: the retry sends the rest to it. */
+    private fun useLostCreate() {
+        val id = lostCreateId ?: return
+        lostCreateId = null
+        keepRecord(record.copy(createdId = id, createUnknown = false))
+        _uiState.update { it.copy(lostCreateName = null) }
+        runSave()
+    }
+
+    /** The template of the question is another one: the save makes a new template. */
+    private fun createNew() {
+        if (lostCreateId == null) return
+        lostCreateId = null
+        keepRecord(record.copy(createUnknown = false))
+        _uiState.update { it.copy(lostCreateName = null) }
+        runSave()
+    }
+
+    /** No answer: the failed save stays, and the next try asks again. */
+    private fun dismissLostCreate() {
+        lostCreateId = null
+        _uiState.update { it.copy(lostCreateName = null) }
     }
 
     private fun fail(message: NativeText) {
@@ -311,9 +374,15 @@ private data class SavedForm(val original: TemplateDraft, val draft: TemplateDra
 /**
  * What [TemplateFormViewModel] keeps of a save across process death: [isTried] once a save began,
  * [createdId] once the server has the new template, and [savedId] once every call went through.
+ * [createUnknown]: a create was sent and no answer said whether it made the template.
  */
 @Serializable
-private data class SaveRecord(val isTried: Boolean = false, val createdId: String? = null, val savedId: String? = null)
+private data class SaveRecord(
+    val isTried: Boolean = false,
+    val createdId: String? = null,
+    val savedId: String? = null,
+    val createUnknown: Boolean = false
+)
 
 /** [TemplateSnapshot] in saved state: the domain classes are not serializable. */
 @Serializable
