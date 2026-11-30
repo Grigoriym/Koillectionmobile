@@ -172,11 +172,18 @@ this app.
   The seed's comic items each have one pick: to see two, PATCH the datum on the local instance
   and put it back after. A choice list that an item still uses
   cannot be deleted (500, the app names the cause): delete the item or its collection first.
-- Local network permission (M4.1): `10.0.2.2` is the emulator's own gateway, so a check of
-  `ACCESS_LOCAL_NETWORK` needs another private host address. The test instance listens on
-  `127.0.0.1` only: forward a host-only private address to it for the check, not the Wi-Fi LAN
-  address (the address and the forwarder on a given machine are in `docs/machine.local.md`). The
-  permission matters only on API 37+, and no API 37 AVD has worked here yet (`docs/revisit.md`).
+- Local network permission (M14.23): needs an API 37 AVD (`docs/machine.local.md`). The API 37.2
+  image ships `RESTRICT_LOCAL_NETWORK` disabled, so the OS blocks nothing: run
+  `am compat enable RESTRICT_LOCAL_NETWORK <pkg>` first, and `am compat reset` after. The OS then
+  blocks only the connected subnet `10.0.2.0/24`, so test against `http://10.0.2.2:8290`. Another
+  private address (a forwarded `192.168.122.1`) stays reachable while denied. The app counts both as
+  local, so its own checks (the Log in message, the banner) work with either. Under the override,
+  `run-as <pkg> nc` timed out to every host, even a public one with the permission granted: judge
+  by the app's screens, not by `nc`. The system dialog says "nearby devices", and in Settings the
+  permission is "Nearby devices". `pm revoke` kills the process but keeps the task, so the
+  banner's ask (once per run, saved state) does not come back: `am force-stop` and
+  `pm clear-permission-flags <pkg> android.permission.ACCESS_LOCAL_NETWORK user-set user-fixed`
+  before a first-run check. A blocked list shows "The server does not answer" after about 6 s.
 - Settings (M4.2): "Settings" in the drawer and a text button under "Log in" on
   the login form. The screen holds the custom headers ("Add header", "Header name", "Value",
   "Save"; Save is off until the rows differ from storage). The app writes no Ktor log on the
