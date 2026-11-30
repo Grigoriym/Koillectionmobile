@@ -8,19 +8,8 @@ cold session can act on it. Delete an entry when it's fixed.
   "1.2.3"` (`gradle/libs.versions.toml`). Harmless today; bump `koin-plugin` once a release
   lists 2.4.21 as verified (https://github.com/InsertKoinIO/koin-compiler-plugin/releases).
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.24.
-- 2026-11-14 (M0.3) — Every module on `koillectionmobile.kmp.library.stability` (`core:domain`,
-  `feature:*:domain`) prints `Unsupported compileOnly Dependencies in Kotlin Targets` for
-  `compose.runtime` on `iosArm64Main`/`iosSimulatorArm64Main`. Source:
-  `build-logic/.../ComposeStabilityMarker.kt:22` (`compileOnly`, ported from wallosmobile, which
-  has no iOS targets so never saw it). Build is green. Fix options: make it `implementation`
-  (every consuming `ui` module carries compose-runtime anyway), or `compileOnly` for
-  `androidMain`/`jvmMain` + `implementation` for `iosMain`. Decide before iOS is ever built.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.24.
-- 2026-11-14 (M0.6) — CI run 43643554439 warns: `actions/upload-artifact@v4` targets Node.js 20,
-  which GitHub forces onto Node.js 24. Source: `.github/workflows/ci.yml` (the "Upload Kover XML
-  report" step, ported from deskmate, which has the same step). Fix: bump to the newest
-  `upload-artifact` major that targets Node 24, then check CI stays green.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.24.
+  M14.24 (2026-11-30): the newest release is 1.2.3; it verifies Kotlin up to 2.4.20 only. Bump
+  when a release lists 2.4.21.
 - 2026-11-15 (M2.5) — Hand-copied UI parts across `ui` modules. M14.10 (`core:ui` `toMessage`,
   `EmptyOrError`) and M14.11 (`core:form`; `core:ui` `DeleteSummary`, `descendantIds`,
   `DeleteDialogs`) moved the shared parts. Two copies are left, outside M14.11's list:

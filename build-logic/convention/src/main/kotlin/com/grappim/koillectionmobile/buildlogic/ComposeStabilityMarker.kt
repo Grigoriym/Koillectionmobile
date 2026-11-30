@@ -10,22 +10,16 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 // downstream UI module has no marker to trust and defaults every such class to Unstable, even a
 // fully `val`, ImmutableList-using data class — see wallosmobile's docs/compose/stability-reports.md.
 //
-// compose-runtime is `compileOnly`: it's needed only for the compiler to reference the
-// `@StabilityInferred` annotation type at compile time, not at runtime, and consuming UI modules
-// already carry compose-runtime themselves.
-//
-// `commonTest` needs it as `implementation`: a native test compilation (`compileTestKotlinIosArm64`)
-// does not see `commonMain`'s `compileOnly`, and the Compose compiler then fails with "requires the
-// Compose Runtime to be on the class path" (M3.3, the first stability module with tests).
+// compose-runtime is `implementation`, not `compileOnly`: Kotlin/Native does not support a
+// `compileOnly` dependency and warns on every iOS target (M14.24). The consuming UI modules carry
+// compose-runtime anyway, so the app gains no new dependency. A native test compilation
+// (`compileTestKotlinIosArm64`) needs it too, and gets it from `commonMain` now (M3.3).
 fun Project.configureComposeStabilityMarker() {
     pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
     extensions.configure<KotlinMultiplatformExtension> {
         sourceSets.apply {
             commonMain.dependencies {
-                compileOnly(libs.findLibrary("jetbrains.compose.runtime").get())
-            }
-            commonTest.dependencies {
                 implementation(libs.findLibrary("jetbrains.compose.runtime").get())
             }
         }
