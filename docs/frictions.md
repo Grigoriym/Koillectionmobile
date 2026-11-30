@@ -107,3 +107,7 @@ entries get deleted — see /finalize.
 - 2026-11-29 — (M14.16) `ui.py tap Delete 1` on an open loan delete dialog found only 1 "Delete": the dump held only the dialog window, so the confirm was index 0, not the list count plus one.
 - 2026-11-30 — (M14.18) A background `build ktlintCheck` run reported exit code 0 while Gradle failed on import order: the code was grep's. Read the log's `BUILD` line, as CLAUDE.md says.
 - 2026-11-30 — (M14.18) A Python edit script on `docs/revisit.md` matched but never wrote the file (no `write` call); the follow-up print showed the old text.
+- 2026-11-30 — (M14.23) On the API 37.2 AVD the denied app still reached the server: the image ships `RESTRICT_LOCAL_NETWORK` disabled. `am compat enable` for the package turned it on.
+- 2026-11-30 — (M14.23) With that override on, `run-as <pkg> nc` timed out to every host, a public one too and with the permission granted, while the app itself connected. The `nc` probe from the skill misreported.
+- 2026-11-30 — (M14.23) M4.1's doc said `10.0.2.2` cannot test the local network block and a forwarded `192.168.122.1` must. The reverse was true: the OS blocked only `10.0.2.2` (the connected subnet).
+- 2026-11-30 — (M14.23) After `pm revoke` the banner's permission ask did not come back: the revoke kills the process but keeps the task, so the saved "asked" flag returned. `am force-stop` first.
