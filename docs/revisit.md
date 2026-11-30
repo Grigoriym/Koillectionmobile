@@ -35,6 +35,7 @@ cold session can act on it. Delete an entry when it's fixed.
   bug against any step: M2 never asked for it. Decide in M14.1 whether the screen gets a header
   image.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.26.
+  Fixed in M14.26 (2026-11-30): the screen shows the image at the top.
 - 2026-11-27 (M14.15) — The item screen shows a `list` value as the server stores it, a JSON array
   (`["Night Watch"]` for the seed's "Characters" field)
   (`feature/items/ui/.../ItemField.kt`, `Datum.toField`: a `list` falls through to the raw

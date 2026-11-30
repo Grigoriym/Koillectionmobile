@@ -178,6 +178,7 @@ class CollectionViewModel(
                 if (failure != null) {
                     state.copy(
                         title = "",
+                        imageUrl = null,
                         children = emptyList(),
                         items = emptyList(),
                         isLoading = false,
@@ -186,6 +187,7 @@ class CollectionViewModel(
                 } else {
                     state.copy(
                         title = collectionResult.getOrThrow().title,
+                        imageUrl = collectionResult.getOrThrow().imageUrl,
                         children = childrenResult.getOrThrow(),
                         items = itemsResult.getOrThrow(),
                         isLoading = false,

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -30,7 +31,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.grappim.kit.uikit.NativeText
 import com.grappim.kit.uikit.widgets.topbar.LocalTopBarConfig
 import com.grappim.kit.uikit.widgets.topbar.NavigationIconConfig
@@ -163,24 +168,25 @@ private fun CollectionContent(
                 CircularProgressIndicator()
             }
 
-            uiState.error.isNotEmpty() || (uiState.children.isEmpty() && uiState.items.isEmpty()) -> EmptyOrError(
-                modifier = contentModifier,
-                error = uiState.error,
-                emptyText = stringResource(RString.collection_empty),
-                onRetry = uiState.onRetry
-            )
-
-            else -> Column(modifier = contentModifier) {
-                if (uiState.items.isNotEmpty()) {
-                    SearchField(query = uiState.query, onQueryChange = uiState.onQueryChange)
-                }
-                CollectionList(
-                    uiState = uiState,
-                    onCollectionClick = onCollectionClick,
-                    onItemClick = onItemClick,
-                    modifier = Modifier.weight(1f)
+            uiState.error.isNotEmpty() || (uiState.children.isEmpty() && uiState.items.isEmpty()) -> Column(
+                modifier = contentModifier
+            ) {
+                // An error clears imageUrl, so the image shows only above the empty text.
+                uiState.imageUrl?.let { HeaderImage(imageUrl = it) }
+                EmptyOrError(
+                    modifier = Modifier.weight(1f),
+                    error = uiState.error,
+                    emptyText = stringResource(RString.collection_empty),
+                    onRetry = uiState.onRetry
                 )
             }
+
+            else -> CollectionList(
+                uiState = uiState,
+                onCollectionClick = onCollectionClick,
+                onItemClick = onItemClick,
+                modifier = contentModifier
+            )
         }
     }
     DeleteDialogs(
@@ -232,7 +238,14 @@ private fun CollectionList(
     modifier: Modifier = Modifier
 ) {
     val visibleItems = uiState.visibleItems
+    // The image and the search field are list rows, so they scroll away with the list.
     LazyColumn(modifier = modifier) {
+        uiState.imageUrl?.let { url ->
+            item(key = "image") { HeaderImage(imageUrl = url) }
+        }
+        if (uiState.items.isNotEmpty()) {
+            item(key = "search") { SearchField(query = uiState.query, onQueryChange = uiState.onQueryChange) }
+        }
         if (uiState.children.isNotEmpty()) {
             item { SectionHeader(stringResource(RString.collection_section_children)) }
             items(uiState.children, key = { "collection-${it.id}" }) { child ->
@@ -267,6 +280,23 @@ private fun CollectionList(
         }
     }
 }
+
+/** The collection's own image, square and centered. The server keeps it at 200 px or less. */
+@Composable
+private fun HeaderImage(imageUrl: String, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxWidth().padding(PADDING), contentAlignment = Alignment.Center) {
+        AsyncImage(
+            model = imageUrl,
+            contentDescription = null,
+            modifier = Modifier
+                .size(HEADER_IMAGE_SIZE)
+                .clip(MaterialTheme.shapes.medium),
+            contentScale = ContentScale.Crop
+        )
+    }
+}
+
+private val HEADER_IMAGE_SIZE = 120.dp
 
 @Composable
 private fun SectionHeader(text: String, modifier: Modifier = Modifier) {

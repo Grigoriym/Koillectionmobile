@@ -532,6 +532,46 @@ class CollectionViewModelTest {
     }
 
     @Test
+    fun `a load shows the collection's image`() {
+        queueAll()
+        val sut = createSut()
+
+        answerAll(collection = Result.success(BOOKS.copy(imageUrl = OLD_IMAGE)))
+
+        assertEquals(OLD_IMAGE, sut.uiState.value.imageUrl)
+    }
+
+    @Test
+    fun `a failed reload clears the image`() {
+        queueAll()
+        val sut = createSut()
+        answerAll(collection = Result.success(BOOKS.copy(imageUrl = OLD_IMAGE)))
+        queueAll()
+
+        collectionChanges.notifyChanged(BOOKS.id)
+        answerAll(itemList = Result.failure(KoillectionError.Network(IllegalStateException("offline"))))
+
+        assertNull(sut.uiState.value.imageUrl)
+    }
+
+    @Test
+    fun `a saved edit that replaces or removes the image shows the change`() {
+        queueAll()
+        val sut = createSut()
+        answerAll(collection = Result.success(BOOKS.copy(imageUrl = OLD_IMAGE)))
+
+        queueAll()
+        collectionChanges.notifyChanged(BOOKS.id)
+        answerAll(collection = Result.success(BOOKS.copy(imageUrl = NEW_IMAGE)))
+        assertEquals(NEW_IMAGE, sut.uiState.value.imageUrl)
+
+        queueAll()
+        collectionChanges.notifyChanged(BOOKS.id)
+        answerAll(collection = Result.success(BOOKS))
+        assertNull(sut.uiState.value.imageUrl)
+    }
+
+    @Test
     fun `a saved edit of another collection loads nothing`() {
         loadedSut()
 
@@ -601,6 +641,8 @@ class CollectionViewModelTest {
     private companion object {
         val MESSIAH by lazy { DUNE.copy(id = "messiah", name = "Dune Messiah") }
         val SOLARIS by lazy { DUNE.copy(id = "solaris", name = "Solaris") }
+        const val OLD_IMAGE = "http://server/uploads/u/old.jpg"
+        const val NEW_IMAGE = "http://server/uploads/u/new.jpg"
         val BOOKS = Collection(id = "books", title = "Books", parentId = null, color = null, imageUrl = null)
         val NOVELS = Collection(id = "novels", title = "Novels", parentId = "books", color = null, imageUrl = null)
         val SCI_FI = Collection(id = "sci-fi", title = "Sci-fi", parentId = "novels", color = null, imageUrl = null)

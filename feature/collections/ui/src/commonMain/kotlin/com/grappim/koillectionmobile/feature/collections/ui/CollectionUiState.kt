@@ -6,8 +6,8 @@ import com.grappim.koillectionmobile.feature.collections.domain.Collection
 import com.grappim.koillectionmobile.feature.items.domain.Item
 
 /**
- * One collection: its [title], its direct [children], then its [items]. A load fills all three or
- * none: a failed load or retry clears them and sets [error].
+ * One collection: its [title], its [imageUrl] (null when it has no image), its direct [children], then
+ * its [items]. A load fills all of them or none: a failed load or retry clears them and sets [error].
  *
  * The delete has two steps. [onDeleteClick] counts what the server deletes with the collection;
  * [isCountingDelete] is true while it runs. The count then fills [deleteSummary], and the screen
@@ -20,6 +20,7 @@ import com.grappim.koillectionmobile.feature.items.domain.Item
  */
 data class CollectionUiState(
     val title: String = "",
+    val imageUrl: String? = null,
     val children: List<Collection> = emptyList(),
     val items: List<Item> = emptyList(),
     val isLoading: Boolean = true,
