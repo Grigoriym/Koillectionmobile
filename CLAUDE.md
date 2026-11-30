@@ -179,6 +179,8 @@ A `ui` module takes its load-error message and its error-or-empty view from `cor
 M14.11). A name-and-image form uses `core:form` (M14.11). Don't add a per-module copy or per-area error strings. A new create flow marks a
 failed create with `mayHaveCreated` (`core:domain`) and asks with `LostCreateDialog` (`core:ui`)
 before a retry (M14.18).
+`EmptyOrError` also retries by itself after a local network grant (`LocalNetworkGrants`, M14.22);
+a screen with its own error view does not get that.
 
 ## Test names
 
