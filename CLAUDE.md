@@ -153,6 +153,11 @@ A `@Serializable` sealed subclass must not have a property named `type`: it clas
 default class discriminator, and the encode throws at runtime, not at compile time
 (`EditRow.Text` says `datumType` for this reason).
 
+A merge patch leaves out a DTO property that equals its default (`encodeDefaults` is off), so a
+`null` default never clears a value on the server. To send `null` on purpose, give the property no
+default (`CollectionDefaultTemplatePatchDto`) or type it `JsonElement?` and pass `JsonNull`
+(`FieldPatchDto`, M14.20).
+
 A file with one top-level class must carry that class's name. ktlint `standard:filename` and detekt
 `MatchingDeclarationName` fail `build` otherwise; a top-level function next to the class does not
 count (`LoanRoutes.kt` holding only `LoanFormRoute`, M10.4).
