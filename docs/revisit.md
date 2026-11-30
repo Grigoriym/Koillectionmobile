@@ -29,12 +29,6 @@ cold session can act on it. Delete an entry when it's fixed.
   `AddItemViewModel.kt` (`feature/items/ui`, `Throwable.toSaveMessage`) is the same mapping as
   `core:form`'s `toSaveMessage` with the `add_item_save_error_*` strings, whose text may differ.
   Verdict (user, 2026-11-25, M14.1) covered M14.10 and M14.11; these two copies need their own.
-- 2026-11-15 (M3.6) — Add-item photo files in `cacheDir/photos/` are deleted on photo remove, on
-  save, and when the form leaves the back stack (`AddItemViewModel.onCleared`). A form that never
-  comes back (the task swiped away, so the saved draft is gone and `onCleared` never runs) leaves
-  its files behind: M3.6 found three such files from M3.5 on the emulator. Fix option: on app
-  start, delete files in `cache/photos/` that no saved draft names (or older than a day).
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.21.
 - 2026-11-16 (M4.1) — The local network permission is not checked on an API 37 device. The
   `koil37` AVD crashes (`docs/machine.local.md`), and the user chose to skip that pass. Open:
   denied at Log in gives `login_error_local_network_denied` and sends no request; allowed logs in;

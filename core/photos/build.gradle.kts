@@ -9,6 +9,8 @@ kotlin {
         commonMain.dependencies {
             // `Rotation`; `ImagePreparer` for the upload bytes and the preview on Android.
             api(projects.core.image)
+            // `deleteOrphanPhotos` on every platform.
+            implementation(libs.okio)
         }
         androidMain.dependencies {
             // The camera and photo picker launchers.

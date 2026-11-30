@@ -29,6 +29,8 @@ import com.grappim.koillectionmobile.core.image.Rotation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import java.io.File
 
 /**
@@ -103,6 +105,14 @@ actual fun PhotoPreview(uri: String, rotation: Rotation, modifier: Modifier) {
             )
         }
     }
+}
+
+/**
+ * Deletes the form photo files that no form can name any more (see the common
+ * [deleteOrphanPhotos]). [restored] is true when the activity starts from saved state.
+ */
+fun Context.deleteOrphanPhotos(restored: Boolean) {
+    deleteOrphanPhotos(FileSystem.SYSTEM, File(cacheDir, PHOTO_DIR).toOkioPath(), restored)
 }
 
 private fun Context.newPhotoFile(): File {
