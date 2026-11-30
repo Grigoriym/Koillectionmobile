@@ -121,6 +121,13 @@ private suspend fun run(koin: Koin, created: Created) {
     println("choice-list field without a choiceList: $noList")
     check(noList is KoillectionError.Validation) { "a choice-list field without a choice list was not a 422" }
 
+    // A choice-list field changed to text drops its choice list (M14.20).
+    val binding = templates.createField(template.id, "Binding", 7, "choice-list", choiceList.id).getOrThrow()
+    val unlinked = templates.editField(id = binding.id, type = "text").getOrThrow()
+    val unlinkedRead = templates.getFields(template.id).getOrThrow().first { it.id == binding.id }
+    println("choice-list field changed to text: answer ${unlinked.choiceListId}, read ${unlinkedRead.choiceListId}")
+    check(unlinkedRead.type == "text" && unlinkedRead.choiceListId == null) { "the text field kept its choice list" }
+
     val sameName = templates.createField(template.id, text.name, 6, "text")
     println("second field named ${text.name} in one template: $sameName")
     println("  fields after it: ${templates.getFields(template.id).getOrThrow().map { it.name }}")

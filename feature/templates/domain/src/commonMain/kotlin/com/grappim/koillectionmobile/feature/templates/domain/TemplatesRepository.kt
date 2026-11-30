@@ -35,7 +35,8 @@ interface TemplatesRepository {
 
     /**
      * Changes only the arguments that are not null; the server keeps the other values. A null
-     * [choiceListId] does not clear the field's choice list.
+     * [choiceListId] keeps the field's choice list, unless [type] is set to a type other than
+     * `choice-list`: then the call also clears the choice list.
      */
     suspend fun editField(
         id: String,

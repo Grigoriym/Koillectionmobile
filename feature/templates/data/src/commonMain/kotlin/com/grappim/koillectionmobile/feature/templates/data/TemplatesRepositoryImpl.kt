@@ -24,6 +24,9 @@ import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.contentType
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import org.koin.core.annotation.Single
 
 /**
@@ -103,11 +106,18 @@ internal class TemplatesRepositoryImpl(private val httpClient: HttpClient, priva
                     name = name,
                     position = position,
                     type = type,
-                    choiceList = choiceListId?.let(::choiceListIri)
+                    choiceList = choiceListPatch(type, choiceListId)
                 )
             )
         }.body<FieldDto>()
         mapper.toDomain(dto)
+    }
+
+    /** The IRI of [choiceListId]; else an explicit null when [type] is set and is not `choice-list`. */
+    private fun choiceListPatch(type: String?, choiceListId: String?): JsonElement? = when {
+        choiceListId != null -> JsonPrimitive(choiceListIri(choiceListId))
+        type != null && type != TYPE_CHOICE_LIST -> JsonNull
+        else -> null
     }
 
     override suspend fun deleteField(id: String): Result<Unit> = delete("$FIELDS_PATH/$id")
@@ -142,6 +152,8 @@ internal class TemplatesRepositoryImpl(private val httpClient: HttpClient, priva
 }
 
 private fun choiceListIri(id: String): String = "/$CHOICE_LISTS_PATH/$id"
+
+private const val TYPE_CHOICE_LIST = "choice-list"
 
 private const val TEMPLATES_PATH = "api/templates"
 private const val FIELDS_PATH = "api/fields"

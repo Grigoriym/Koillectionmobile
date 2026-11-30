@@ -228,6 +228,17 @@ class TemplatesRepositoryImplTest {
     }
 
     @Test
+    fun `editField to another type sends an explicit null choice list`() = runTest {
+        val repository = repository(
+            "PATCH /sub/api/fields/f2" to (HttpStatusCode.OK to field("f2", "Genre", 2, "text"))
+        )
+
+        repository.editField(id = "f2", type = "text").getOrThrow()
+
+        assertBody("""{"type":"text","choiceList":null}""", requests.single())
+    }
+
+    @Test
     fun `deleteField sends DELETE to the field path`() = runTest {
         val repository = repository("DELETE /sub/api/fields/f1" to (HttpStatusCode.NoContent to ""))
 

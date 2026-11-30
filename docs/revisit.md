@@ -63,12 +63,6 @@ cold session can act on it. Delete an entry when it's fixed.
   bug against any step: M2 never asked for it. Decide in M14.1 whether the screen gets a header
   image.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.26.
-- 2026-11-18 (M8.4) — An edge case of the template save, left as it is.
-  A field changed from `choice-list` to another type keeps its choice list on the server:
-  `SaveTemplateUseCaseImpl.patch` sends no `choiceList`, and `editField` cannot send an explicit
-  null (M8.1 note, `FieldPatchDto`). The web UI may still show the link. Fix option: a nullable
-  `choiceList` that the patch DTO sends as `null` on purpose.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.20.
 - 2026-11-25 (M12.5) — `fixtures/seed.py` does not make the same inventory ticks on each run.
   `seed_inventories` (`fixtures/seed.py:141`) ticks three items, and the server's tick regex also
   ticks every later item in `content` (plan §2, "Inventory ticks"). The item order in `content`

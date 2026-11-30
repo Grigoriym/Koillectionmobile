@@ -60,7 +60,7 @@ class RecordingTemplatesRepository : TemplatesRepository {
             name = name ?: old.name,
             position = position ?: old.position,
             type = type ?: old.type,
-            choiceListId = choiceListId ?: old.choiceListId
+            choiceListId = choiceListId ?: old.choiceListId.takeIf { type == null || type == "choice-list" }
         ).also { fields[id] = templateId to it }
     }
 

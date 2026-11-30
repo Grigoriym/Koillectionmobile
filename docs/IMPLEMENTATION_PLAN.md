@@ -177,6 +177,9 @@ start of any step that touches the API. Facts that shape the design:
   sorted by the app, and the `choice-list` field kept its `choiceList` IRI.
   - A `choice-list` field without `choiceList` got 422 (`choiceList: This value should not be
     null.`).
+  - `PATCH /api/fields/{id}` with only `"type":"text"` on a `choice-list` field kept its
+    `choiceList` IRI. The same `PATCH` with `"choiceList":null` cleared it (M14.20, same smoke run).
+    `editField` sends that `null` when it sets a type other than `choice-list`.
   - A second field with a name the template has already got **201**: the template then had two
     `Publisher` fields. `Template::$fields` has `UniqueDatumLabel`, but `POST /api/fields` does not
     validate the template, so the app must block a duplicate field name itself.
