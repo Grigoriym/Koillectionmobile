@@ -140,6 +140,10 @@ this app.
   the server image shows with "Remove image", and Save is off until something changed. On success
   the form closes onto the collection screen. To check the image on the server, read `image` from
   `GET /api/collections/<id>` and a pixel of that file; the replaced or removed file gives 404.
+- Collection header image (M14.26): a square image centered above the search field; on a 1080-wide
+  screen the pixel at (540, 500) is inside it. Give a temporary collection a solid-colour JPEG
+  (`ffmpeg -f lavfi -i color=c=red:s=200x200 -frames:v 1 red.jpg`) through
+  `POST /api/collections/<id>/image` (part `file`), so one pixel read tells which image shows.
 - Collection search (M7.1): the field above the items has the placeholder "Search items by name"
   (`ui.py tap`), and "Clear search" (`content-desc`) once it holds text. It shows only when the
   collection has items. With the keyboard closed, Back leaves the screen. The "No item name
