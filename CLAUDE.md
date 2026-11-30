@@ -167,7 +167,9 @@ with paths. A slip costs a call or two; it is not logged as a friction.
 
 A `ui` module takes its load-error message and its error-or-empty view from `core:ui`
 (`toMessage`, `EmptyOrError`, M14.10), and its nested delete from `core:ui` too (`DeleteDialogs`,
-M14.11). A name-and-image form uses `core:form` (M14.11). Don't add a per-module copy or per-area error strings.
+M14.11). A name-and-image form uses `core:form` (M14.11). Don't add a per-module copy or per-area error strings. A new create flow marks a
+failed create with `mayHaveCreated` (`core:domain`) and asks with `LostCreateDialog` (`core:ui`)
+before a retry (M14.18).
 
 ## Test names
 

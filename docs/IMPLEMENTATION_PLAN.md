@@ -330,6 +330,12 @@ start of any step that touches the API. Facts that shape the design:
   `HistoryFilterEnum::FILTERS_CLASS` list. The web `/history` page sorts newest first, 15 per
   page. `LoggableListener` writes logs whether the user's `historyFeatureEnabled` is on or off,
   and the API does not check that flag.
+- Creates have no idempotency key, and `Item`, `Collection`, `Template` and `ChoiceList` have no
+  name filter and no unique name rule (1.8.5 source, M14.18). Every entity id is a UUIDv7
+  (`Uuid::v7()` in each constructor; the test copy's 453 items are all v7), so the greatest id is
+  the newest. `Collection` has no `createdAt` in its read group. A retry after a lost create
+  answer therefore lists the objects and asks the user about the newest same-name one
+  (`LostCreateDialog`).
 - Known server-side trap: Koillection's Docker entrypoint can regenerate `JWT_PASSPHRASE` on
   restart, which breaks API login with a 500 while the website keeps working. Upstream issues
   #1600, #1400, #1410. The app should show a clear message for a 500 at login, not a

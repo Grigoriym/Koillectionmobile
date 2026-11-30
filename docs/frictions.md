@@ -107,3 +107,5 @@ entries get deleted — see /finalize.
 - 2026-11-27 — (M14.15) The AVD's app still held a session from an earlier step whose server did not answer ("The server does not answer" on the collection list); `pm clear` and a fresh login at `10.0.2.2:8290` fixed it.
 - 2026-11-29 — (M14.16) Again the AVD's app held a session whose server did not answer; `nc` to `10.0.2.2:8290` from the app UID worked. `pm clear` and a fresh login at `10.0.2.2:8290` fixed it. Second time (M14.15).
 - 2026-11-29 — (M14.16) `ui.py tap Delete 1` on an open loan delete dialog found only 1 "Delete": the dump held only the dialog window, so the confirm was index 0, not the list count plus one.
+- 2026-11-30 — (M14.18) A background `build ktlintCheck` run reported exit code 0 while Gradle failed on import order: the code was grep's. Read the log's `BUILD` line, as CLAUDE.md says.
+- 2026-11-30 — (M14.18) A Python edit script on `docs/revisit.md` matched but never wrote the file (no `write` call); the follow-up print showed the old text.
