@@ -71,10 +71,24 @@ interface EditItemUseCase {
     /**
      * As [editItem], after a failure: reads the item from the server again and sends only what
      * still differs, so a call that already went through is not sent twice.
+     *
+     * [earlier] holds the edits of the earlier tries since [original] was loaded, oldest first.
+     * The form can change between tries, so with them:
+     * - an image whose server image changed since [original] is sent again, unless every earlier
+     *   try sent the same image in the same place (then the changed server image is this one);
+     * - a field that is not in [original] and has the label of an earlier try's new field was made
+     *   by that try. If [edit] still has a new field of the same type with that label, the field
+     *   gets the value or image of [edit]; else it is deleted (the new field was renamed, removed
+     *   or changed its type). A field with any other label is someone else's and stays.
+     *
+     * Without [earlier] (a retry after a process death), a field that is not in [original] and has
+     * the label of a new field of [edit] counts as made, whatever its type, and a changed server
+     * image counts as sent.
      */
     suspend fun retry(
         original: ItemSnapshot,
         edit: ItemEdit,
+        earlier: List<ItemEdit> = emptyList(),
         onProgress: (EditItemProgress) -> Unit = {}
     ): EditItemResult
 }
@@ -86,11 +100,12 @@ class EditItemUseCaseImpl(private val itemsRepository: ItemsRepository, private 
         original: ItemSnapshot,
         edit: ItemEdit,
         onProgress: (EditItemProgress) -> Unit
-    ): EditItemResult = send(original, original, edit, onProgress)
+    ): EditItemResult = send(original, original, edit, emptyList(), onProgress)
 
     override suspend fun retry(
         original: ItemSnapshot,
         edit: ItemEdit,
+        earlier: List<ItemEdit>,
         onProgress: (EditItemProgress) -> Unit
     ): EditItemResult {
         val id = original.item.id
@@ -101,16 +116,17 @@ class EditItemUseCaseImpl(private val itemsRepository: ItemsRepository, private 
                 tagIds = tagsRepository.getItemTags(id).getOrThrow().mapTo(mutableSetOf()) { it.id }
             )
         }.getOrElse { return EditItemResult.Failure(it) }
-        return send(original, current, edit, onProgress)
+        return send(original, current, edit, earlier, onProgress)
     }
 
     private suspend fun send(
         original: ItemSnapshot,
         current: ItemSnapshot,
         edit: ItemEdit,
+        earlier: List<ItemEdit>,
         onProgress: (EditItemProgress) -> Unit
     ): EditItemResult {
-        val calls = when (val plan = plan(original, current, edit)) {
+        val calls = when (val plan = plan(original, current, edit, earlier)) {
             is Plan.Conflict -> return EditItemResult.DuplicateLabel(plan.label)
             is Plan.Calls -> plan.calls
         }
@@ -179,8 +195,11 @@ class EditItemUseCaseImpl(private val itemsRepository: ItemsRepository, private 
     private suspend fun upload(datumId: String, image: NewImage) =
         itemsRepository.uploadDatumImage(datumId, image.bytes, image.fileName, image.mimeType)
 
-    /** Works out the calls that take [current] (the server now) to [edit]. [original] is what the form loaded. */
-    private fun plan(original: ItemSnapshot, current: ItemSnapshot, edit: ItemEdit): Plan {
+    /**
+     * Works out the calls that take [current] (the server now) to [edit]. [original] is what the
+     * form loaded; [earlier] as in [EditItemUseCase.retry].
+     */
+    private fun plan(original: ItemSnapshot, current: ItemSnapshot, edit: ItemEdit, earlier: List<ItemEdit>): Plan {
         val originalIds = original.data.mapTo(mutableSetOf()) { it.id }
         val edited = edit.fields
             .filter { field -> original.data.any { it.id == field.datumId && field.fits(it.type) } }
@@ -190,24 +209,36 @@ class EditItemUseCaseImpl(private val itemsRepository: ItemsRepository, private 
             it.type in EDITABLE_TYPES && it.id !in keptIds
         }.mapTo(mutableSetOf()) { it.id }
 
-        val staying = current.data.filter { it.id !in deletedIds }
-        // A field that is not in the original but has a new field's label was created by an earlier try.
-        val created = current.data.filter { it.id !in originalIds }.associateBy { it.label }
+        // A field that is not in the original but has the label of a new field of a try was made by that try.
+        val ownLabels = (if (earlier.isEmpty()) listOf(edit) else earlier)
+            .flatMapTo(mutableSetOf<String?>()) { it.newLabels() }
+        val (made, orphans) = current.data
+            .filter { it.id !in originalIds && it.label in ownLabels }
+            .partition { earlier.isEmpty() || edit.hasNewField(it) }
+        val created = made.associateBy { it.label }
         val newImageFields = edit.newImageFields
 
+        val staying = current.data.filter { it.id !in deletedIds && it !in orphans }
         val finalLabels = staying.map { (edited[it.id]?.label ?: it.label).orEmpty() } +
             (edit.newTextFields.map { it.label } + newImageFields.map { it.label }).filter { it !in created }
         finalLabels.groupBy { it }.entries.firstOrNull { it.value.size > 1 }?.let { return Plan.Conflict(it.key) }
 
         val calls = mutableListOf<Call>()
-        current.data.filter { it.id in deletedIds }.forEach { calls += Call.DeleteField(it.id) }
+        current.data.filter { it.id in deletedIds || it in orphans }.forEach { calls += Call.DeleteField(it.id) }
         if (edit.name != current.item.name) calls += Call.Rename(edit.name)
         calls += patches(staying, edited)
+        // A made field whose new field's value changed on the form after its try.
+        edit.newTextFields.forEach { field ->
+            val datum = created[field.label] ?: return@forEach
+            if (field.value != datum.value.orEmpty()) calls += Call.PatchField(datum.id, null, field.value)
+        }
         // A field whose image URL is still the original one has not got its new image yet.
         val originalUrls = original.data.associate { it.id to it.image?.url }
         staying.forEach { datum ->
             val image = (edited[datum.id] as? EditedField.Image)?.newImage
-            if (image != null && datum.image?.url == originalUrls[datum.id]) {
+            if (image != null &&
+                (datum.image?.url == originalUrls[datum.id] || !image.sentBefore(earlier) { it.fieldImage(datum.id) })
+            ) {
                 calls += Call.UploadFieldImage(datum.id, image)
             }
         }
@@ -223,12 +254,15 @@ class EditItemUseCaseImpl(private val itemsRepository: ItemsRepository, private 
                 datum == null ->
                     calls += Call.CreateImageField(field, lastPosition + edit.newTextFields.size + index + 1)
 
-                datum.image == null -> calls += Call.UploadFieldImage(datum.id, field.image)
+                datum.image == null || !field.image.sentBefore(earlier) { it.newImage(field.label) } ->
+                    calls += Call.UploadFieldImage(datum.id, field.image)
             }
         }
 
         val mainImage = edit.newMainImage
-        if (mainImage != null && current.item.image?.url == original.item.image?.url) {
+        if (mainImage != null &&
+            (current.item.image?.url == original.item.image?.url || !mainImage.sentBefore(earlier) { it.newMainImage })
+        ) {
             calls += Call.UploadMainImage(mainImage)
         }
         if (edit.newTagLabels.isNotEmpty() || edit.tagIds.toSet() != current.tagIds) {
@@ -276,6 +310,26 @@ class EditItemUseCaseImpl(private val itemsRepository: ItemsRepository, private 
         }
         return calls
     }
+
+    private fun ItemEdit.newLabels(): List<String> = newTextFields.map { it.label } + newImageFields.map { it.label }
+
+    /** This edit has a new field that [datum] (made by a try) can stay as: same label, type and choice list. */
+    private fun ItemEdit.hasNewField(datum: Datum): Boolean {
+        val isText = newTextFields.any {
+            it.label == datum.label && it.type == datum.type && it.choiceListId == datum.choiceListId
+        }
+        val isImage = newImageFields.any { it.label == datum.label } && datum.type == TYPE_IMAGE
+        return isText || isImage
+    }
+
+    private fun ItemEdit.fieldImage(datumId: String): NewImage? =
+        fields.firstNotNullOfOrNull { (it as? EditedField.Image)?.takeIf { f -> f.datumId == datumId }?.newImage }
+
+    private fun ItemEdit.newImage(label: String): NewImage? = newImageFields.firstOrNull { it.label == label }?.image
+
+    /** Every one of [earlier] sent this image in the place that [find] reads. True when there are none. */
+    private fun NewImage.sentBefore(earlier: List<ItemEdit>, find: (ItemEdit) -> NewImage?): Boolean =
+        earlier.all { find(it)?.bytes?.contentEquals(bytes) == true }
 
     /** A [EditedField.Text] edits a field of a text type, a [EditedField.Image] an `image` field. */
     private fun EditedField.fits(type: String): Boolean = when (this) {

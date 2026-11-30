@@ -56,17 +56,6 @@ cold session can act on it. Delete an entry when it's fixed.
   (`androidApp/src/main/AndroidManifest.xml:5`) has no user in app code. Coil's network fetcher
   may use it. Check the merged release manifest (M14.2) and the libraries before removing it.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.2.
-- 2026-11-16 (M5.6) — Two edge cases of the edit save, left as they are.
-  (1) "Back to the form" shows after a failure where no call reported success
-  (`EditItemViewModel.fail`, `isPartial = hasSent`). If the failed call was an image upload whose
-  answer was lost, the server has the new image; the next save is `retry`, which sees a changed
-  image URL and skips that upload (`EditItemUseCaseImpl.plan`, "image URL is still the original
-  one"). A second replacement of the same photo on the form is then not sent.
-  (2) `EditItemResult.DuplicateLabel` from a `retry` (someone added a field with that label on
-  the web meanwhile) after a partial save shows only "Try again", which gives the same answer each
-  time; the user can only leave the form. Fix option for both: let `retry` diff against the server
-  as reloaded, with a fresh `original`, once the form changes after a failure.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.19.
 - 2026-11-17 (M6.6) — The collection screen does not show the collection's own image. Only the
   parent's child row and the collection list show it, as a thumbnail (`CollectionScreen.kt:112`
   puts only `uiState.title` in the top bar). After an edit that sets or replaces the image, the

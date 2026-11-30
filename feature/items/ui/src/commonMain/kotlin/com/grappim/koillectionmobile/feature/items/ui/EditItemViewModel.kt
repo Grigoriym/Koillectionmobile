@@ -64,7 +64,9 @@ import org.koin.core.annotation.KoinViewModel
  * The save sends the edit through [EditItemUseCase], against the item as loaded (an [ItemSnapshot],
  * also kept in [savedStateHandle]). The first try is [EditItemUseCase.editItem]; every later one,
  * after a process death too, is [EditItemUseCase.retry], which reads the item again and sends only
- * what still differs. On success the item screen ([ItemChanges]) and the collection
+ * what still differs. The retry also gets the edits of the earlier tries, so a form changed after a
+ * failure sends its changes (a photo picked again, a new field renamed). After a process death the
+ * earlier edits are not known. On success the item screen ([ItemChanges]) and the collection
  * ([ItemListChanges]) read the item again.
  *
  * Photos taken or picked here are cache files ([PhotoFiles]). They are deleted when a photo is
@@ -96,8 +98,11 @@ class EditItemViewModel(
     /** The edit of the last save, so a retry sends the same photos without preparing them again. */
     private var pendingEdit: ItemEdit? = null
 
+    /** The edits of the tries so far, oldest first: see [EditItemUseCase.retry]. */
+    private val earlierEdits = mutableListOf<ItemEdit>()
+
     /**
-     * A call of an earlier try went through, so the form can no longer change (only a retry).
+     * A call of an earlier try went through: the failure says that some changes are on the server.
      * After a process death that is not known, so a started save counts as sent.
      */
     private var hasSent = hasTried
@@ -377,10 +382,9 @@ class EditItemViewModel(
         runSave()
     }
 
-    /** Only when no call went through: the form can still change. */
+    /** Also after a partial save: the retry gets the earlier edits, so it sends what the form changes next. */
     private fun editForm() {
-        val status = _uiState.value.save
-        if (status !is SaveStatus.Failed || status.isPartial) return
+        if (_uiState.value.save !is SaveStatus.Failed) return
         _uiState.update { it.copy(save = null) }
     }
 
@@ -408,8 +412,10 @@ class EditItemViewModel(
                 if (progress.done > 0) hasSent = true
                 _uiState.update { it.copy(save = SaveStatus.Sending(progress.done, progress.total)) }
             }
+            val earlier = earlierEdits.toList()
+            earlierEdits += edit
             val result = if (isRetry) {
-                editItemUseCase.retry(original, edit, onProgress)
+                editItemUseCase.retry(original, edit, earlier, onProgress)
             } else {
                 editItemUseCase.editItem(original, edit, onProgress)
             }

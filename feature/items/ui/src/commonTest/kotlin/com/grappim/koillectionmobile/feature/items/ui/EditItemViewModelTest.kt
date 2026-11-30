@@ -598,7 +598,7 @@ class EditItemViewModelTest {
     }
 
     @Test
-    fun `a failure after a call went through offers only the retry and the retry sends the same edit`() {
+    fun `a retry after a call went through sends the same edit`() {
         val sut = loaded()
         sut.uiState.value.onPhotoReplace(draft.mainImage.id, listOf("content://a"))
         editUseCase.answer = { onProgress ->
@@ -609,8 +609,6 @@ class EditItemViewModelTest {
         sut.uiState.value.onSave()
 
         assertTrue(assertIs<SaveStatus.Failed>(sut.uiState.value.save).isPartial)
-        sut.uiState.value.onEditForm()
-        assertIs<SaveStatus.Failed>(sut.uiState.value.save)
 
         editUseCase.answer = { EditItemResult.Success }
         sut.uiState.value.onRetrySave()
@@ -636,6 +634,29 @@ class EditItemViewModelTest {
 
         assertEquals(listOf("edit", "retry"), editUseCase.calls.map { it.first })
         assertEquals("Dune Messiah", editUseCase.calls[1].third.name)
+    }
+
+    @Test
+    fun `a failure after a call went through can go back to the form and the retry gets the earlier edit`() {
+        val sut = loaded()
+        editUseCase.answer = { onProgress ->
+            onProgress(EditItemProgress(0, 2))
+            onProgress(EditItemProgress(1, 2))
+            EditItemResult.DuplicateLabel("Author")
+        }
+        sut.uiState.value.onSave()
+        assertTrue(assertIs<SaveStatus.Failed>(sut.uiState.value.save).isPartial)
+
+        sut.uiState.value.onEditForm()
+        assertNull(sut.uiState.value.save)
+        sut.uiState.value.onNameChange("Dune Messiah")
+        editUseCase.answer = { EditItemResult.Success }
+        sut.uiState.value.onSave()
+
+        assertEquals(listOf("edit", "retry"), editUseCase.calls.map { it.first })
+        assertEquals("Dune Messiah", editUseCase.calls[1].third.name)
+        assertEquals(listOf(listOf(editUseCase.calls[0].third)), editUseCase.earlier)
+        assertTrue(sut.uiState.value.isSaved)
     }
 
     @Test
@@ -718,12 +739,17 @@ class EditItemViewModelTest {
             return answer(onProgress)
         }
 
+        /** The earlier edits each retry got. */
+        val earlier = mutableListOf<List<ItemEdit>>()
+
         override suspend fun retry(
             original: ItemSnapshot,
             edit: ItemEdit,
+            earlier: List<ItemEdit>,
             onProgress: (EditItemProgress) -> Unit
         ): EditItemResult {
             calls += Triple("retry", original, edit)
+            this.earlier += earlier
             return answer(onProgress)
         }
     }

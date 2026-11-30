@@ -8,6 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class EditItemUseCaseTest {
 
@@ -175,6 +176,175 @@ class EditItemUseCaseTest {
 
         assertIs<EditItemResult.Failure>(useCase.retry(original, MIX))
         assertEquals(emptyList(), server.calls)
+    }
+
+    @Test
+    fun `a field photo replaced again after a lost upload answer is sent`() = runTest {
+        val original = server.snapshot()
+        val first = UNCHANGED.withField(EditedField.Image("cover", "Cover", image("a.jpg")))
+        server.fail("uploadDatumImage cover a.jpg", applied = true)
+        assertIs<EditItemResult.Failure>(useCase.editItem(original, first))
+        server.calls.clear()
+
+        val second = UNCHANGED.withField(EditedField.Image("cover", "Cover", image("b.jpg")))
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first)))
+
+        assertEquals(listOf("uploadDatumImage cover b.jpg"), server.calls)
+    }
+
+    @Test
+    fun `a field photo that every earlier try sent is not sent again`() = runTest {
+        val original = server.snapshot()
+        val first = UNCHANGED.withField(EditedField.Image("cover", "Cover", image("a.jpg")))
+        server.fail("uploadDatumImage cover a.jpg", applied = true)
+        assertIs<EditItemResult.Failure>(useCase.editItem(original, first))
+        server.calls.clear()
+
+        // The form prepares the photo again: another object with the same bytes.
+        val again = UNCHANGED.withField(EditedField.Image("cover", "Cover", image("a.jpg")))
+        assertEquals(EditItemResult.Success, useCase.retry(original, again, listOf(first)))
+
+        assertEquals(emptyList(), server.calls)
+    }
+
+    @Test
+    fun `a photo that changed between earlier tries is sent again`() = runTest {
+        val original = server.snapshot()
+        val first = UNCHANGED.copy(newMainImage = image("a.jpg"))
+        server.fail("uploadItemImage a.jpg", applied = true)
+        assertIs<EditItemResult.Failure>(useCase.editItem(original, first))
+        val second = UNCHANGED.copy(newMainImage = image("b.jpg"))
+        server.fail("uploadItemImage b.jpg", applied = true)
+        assertIs<EditItemResult.Failure>(useCase.retry(original, second, listOf(first)))
+        server.calls.clear()
+
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first, second)))
+
+        assertEquals(listOf("uploadItemImage b.jpg"), server.calls)
+    }
+
+    @Test
+    fun `a main image replaced again after a lost upload answer is sent`() = runTest {
+        val original = server.snapshot()
+        val first = UNCHANGED.copy(newMainImage = image("a.jpg"))
+        server.fail("uploadItemImage a.jpg", applied = true)
+        assertIs<EditItemResult.Failure>(useCase.editItem(original, first))
+        server.calls.clear()
+
+        val second = UNCHANGED.copy(newMainImage = image("b.jpg"))
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first)))
+
+        assertEquals(listOf("uploadItemImage b.jpg"), server.calls)
+        assertEquals("b.jpg", server.item.image?.url?.substringBefore('#'))
+    }
+
+    @Test
+    fun `a duplicate label after a partial save goes away with another label on the form`() = runTest {
+        val original = server.snapshot()
+        val first = UNCHANGED.copy(name = "Hilligenlei").withField(EditedField.Text("author", "Writer", "Frenssen"))
+        server.fail("updateDatum author Writer null", applied = false)
+        assertIs<EditItemResult.Failure>(useCase.editItem(original, first))
+        // Someone adds a field with that label on the web.
+        server.data += Datum("web", "text", "Writer", "Someone", 9, null)
+        assertEquals(EditItemResult.DuplicateLabel("Writer"), useCase.retry(original, first, listOf(first)))
+        server.calls.clear()
+
+        val second = UNCHANGED.copy(name = "Hilligenlei").withField(EditedField.Text("author", "Penman", "Frenssen"))
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first, first)))
+
+        assertEquals(listOf("updateDatum author Penman null"), server.calls)
+        assertTrue(server.data.any { it.id == "web" })
+    }
+
+    @Test
+    fun `a new field made by an earlier try is not made again`() = runTest {
+        val (original, first) = pagesMadeThenFailed()
+
+        assertEquals(EditItemResult.Success, useCase.retry(original, first, listOf(first)))
+
+        assertEquals(listOf("setItemTags [tag-c]"), server.calls)
+    }
+
+    @Test
+    fun `a new field made by an earlier try gets the value changed on the form after it`() = runTest {
+        val (original, first) = pagesMadeThenFailed()
+
+        val second = first.copy(newTextFields = listOf(NewTextField("Pages", "420")))
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first)))
+
+        assertEquals(listOf("updateDatum datum-1 null 420", "setItemTags [tag-c]"), server.calls)
+    }
+
+    @Test
+    fun `a new field made by an earlier try and then renamed on the form is made again`() = runTest {
+        val (original, first) = pagesMadeThenFailed()
+
+        val second = first.copy(newTextFields = listOf(NewTextField("Page count", "412")))
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first)))
+
+        assertEquals(
+            listOf("deleteDatum datum-1", "createTextDatum Page count 412 5", "setItemTags [tag-c]"),
+            server.calls
+        )
+    }
+
+    @Test
+    fun `a new field made by an earlier try and then removed on the form is deleted`() = runTest {
+        val (original, first) = pagesMadeThenFailed()
+
+        val second = first.copy(newTextFields = emptyList())
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first)))
+
+        assertEquals(listOf("deleteDatum datum-1", "setItemTags [tag-c]"), server.calls)
+        assertTrue(server.data.none { it.label == "Pages" })
+    }
+
+    @Test
+    fun `a new field made by an earlier try and then given another type is made again`() = runTest {
+        val (original, first) = pagesMadeThenFailed()
+
+        val second = first.copy(newTextFields = listOf(NewTextField("Pages", "412", "number")))
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first)))
+
+        assertEquals(
+            listOf("deleteDatum datum-1", "createTextDatum Pages 412 5 number null", "setItemTags [tag-c]"),
+            server.calls
+        )
+    }
+
+    @Test
+    fun `a web field with the label of a field new on the form after a try is a duplicate`() = runTest {
+        val (original, first) = pagesMadeThenFailed()
+        server.data += Datum("web", "text", "ISBN", "978", 9, null)
+
+        val second = first.copy(newTextFields = first.newTextFields + NewTextField("ISBN", "123"))
+        assertEquals(EditItemResult.DuplicateLabel("ISBN"), useCase.retry(original, second, listOf(first)))
+
+        assertEquals(emptyList(), server.calls)
+    }
+
+    @Test
+    fun `a new image field photo replaced again after a lost upload answer is sent`() = runTest {
+        val original = server.snapshot()
+        val first = UNCHANGED.copy(newImageFields = listOf(NewImageField("Spine", image("a.jpg"))))
+        server.fail("uploadDatumImage datum-1 a.jpg", applied = true)
+        assertIs<EditItemResult.Failure>(useCase.editItem(original, first))
+        server.calls.clear()
+
+        val second = UNCHANGED.copy(newImageFields = listOf(NewImageField("Spine", image("b.jpg"))))
+        assertEquals(EditItemResult.Success, useCase.retry(original, second, listOf(first)))
+
+        assertEquals(listOf("uploadDatumImage datum-1 b.jpg"), server.calls)
+    }
+
+    /** A first try that makes the new field "Pages" and fails at the tags. Returns the original and that edit. */
+    private suspend fun pagesMadeThenFailed(): Pair<ItemSnapshot, ItemEdit> {
+        val original = server.snapshot()
+        val first = UNCHANGED.copy(newTextFields = listOf(NewTextField("Pages", "412")), tagIds = listOf("tag-c"))
+        server.fail("setItemTags [tag-c]", applied = false)
+        assertIs<EditItemResult.Failure>(useCase.editItem(original, first))
+        server.calls.clear()
+        return original to first
     }
 
     @Test
@@ -459,7 +629,8 @@ class EditItemUseCaseTest {
             Tag("tag-c", "Classic", null, null)
         )
 
-        fun image(fileName: String) = NewImage(byteArrayOf(1), fileName, "image/jpeg")
+        /** Each file name gives other bytes: a retry tells images apart by their bytes. */
+        fun image(fileName: String) = NewImage(fileName.encodeToByteArray(), fileName, "image/jpeg")
 
         val START_DATA = listOf(
             Datum("author", "text", "Author", "Frenssen", 1, null),

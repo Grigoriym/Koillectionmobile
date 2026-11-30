@@ -406,8 +406,8 @@ private const val MAX_TAG_LABEL = 255
 
 /**
  * The save instead of the form: a progress bar while it runs; on a failure the message and a
- * retry. [partialText] explains a partial save (some calls went through); only then is the way
- * back to the form ([onEditForm]) not offered.
+ * retry. [partialText] explains a partial save (some calls went through). The way back to the form
+ * ([onEditForm]) is offered after a partial save only with [isFormOpenAfterPartial].
  */
 @Composable
 internal fun SaveView(
@@ -415,7 +415,8 @@ internal fun SaveView(
     partialText: StringResource,
     onRetry: () -> Unit,
     onEditForm: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isFormOpenAfterPartial: Boolean = false
 ) {
     Column(
         modifier = modifier.padding(SAVE_PADDING),
@@ -440,7 +441,7 @@ internal fun SaveView(
                 Text(text = status.message.asString(), color = MaterialTheme.colorScheme.error)
                 if (status.isPartial) Text(stringResource(partialText))
                 Button(onClick = onRetry) { Text(stringResource(RString.add_item_retry)) }
-                if (!status.isPartial) {
+                if (!status.isPartial || isFormOpenAfterPartial) {
                     OutlinedButton(onClick = onEditForm) { Text(stringResource(RString.add_item_edit_form)) }
                 }
             }

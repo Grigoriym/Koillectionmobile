@@ -156,7 +156,8 @@ private fun EditItemContent(uiState: EditItemUiState, onBack: () -> Unit, modifi
                 partialText = RString.edit_item_save_partial,
                 onRetry = uiState.onRetrySave,
                 onEditForm = uiState.onEditForm,
-                modifier = contentModifier
+                modifier = contentModifier,
+                isFormOpenAfterPartial = true
             )
 
             draft != null -> EditForm(draft = draft, uiState = uiState, modifier = contentModifier)
