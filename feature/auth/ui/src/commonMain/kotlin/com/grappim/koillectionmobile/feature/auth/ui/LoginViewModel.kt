@@ -47,21 +47,25 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     private fun onServerUrlChange(url: String) {
-        _uiState.update { it.copy(serverUrl = url, error = NativeText.Empty) }
+        _uiState.update { it.copy(serverUrl = url, error = NativeText.Empty, isLocalNetworkDenied = false) }
     }
 
     private fun onUsernameChange(username: String) {
-        _uiState.update { it.copy(username = username, error = NativeText.Empty) }
+        _uiState.update { it.copy(username = username, error = NativeText.Empty, isLocalNetworkDenied = false) }
     }
 
     private fun onPasswordChange(password: String) {
-        _uiState.update { it.copy(password = password, error = NativeText.Empty) }
+        _uiState.update { it.copy(password = password, error = NativeText.Empty, isLocalNetworkDenied = false) }
     }
 
     /** The login never ran: the request could only time out and blame the URL. */
     private fun onLocalNetworkDenied() {
         _uiState.update {
-            it.copy(isLoading = false, error = NativeText.Resource(RString.login_error_local_network_denied))
+            it.copy(
+                isLoading = false,
+                error = NativeText.Resource(RString.login_error_local_network_denied),
+                isLocalNetworkDenied = true
+            )
         }
     }
 
@@ -69,7 +73,7 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
         val state = _uiState.value
         if (!state.canLogIn) return
 
-        _uiState.update { it.copy(isLoading = true, error = NativeText.Empty) }
+        _uiState.update { it.copy(isLoading = true, error = NativeText.Empty, isLocalNetworkDenied = false) }
         viewModelScope.launch {
             val result = authRepository.logIn(
                 serverUrl = state.serverUrl,

@@ -18,8 +18,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.grappim.koillectionmobile.core.storage.SessionStorage
+import com.grappim.koillectionmobile.core.ui.LocalNetworkGrants
 import com.grappim.koillectionmobile.feature.auth.ui.permission.rememberIsLocalNetworkBlocked
 import com.grappim.koillectionmobile.feature.auth.ui.permission.rememberLocalNetworkPermissionRequest
 import com.grappim.koillectionmobile.feature.auth.ui.permission.rememberOpenAppSettings
@@ -45,6 +48,10 @@ import org.koin.compose.koinInject
  * as unreachable. A session from before the permission existed never passes through Log in, so this
  * also asks once per run (wallosmobile's `LocalNetworkBanner`, its plan §4.5c).
  *
+ * After a grant it counts up [LocalNetworkGrants], so a screen that failed to load retries. A grant
+ * is the banner going away, or this run's own request ending allowed: that request can end before
+ * the first check has shown the banner.
+ *
  * The banner takes the top inset that is left, so the screens below it do not add a second status
  * bar gap. In the shell the top bar has taken it already.
  */
@@ -61,15 +68,26 @@ internal fun LocalNetworkBanner(
         value = withContext(Dispatchers.Default) { sessionStorage.serverUrl }
     }
     var hasAsked by rememberSaveable { mutableStateOf(false) }
+    var grants by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(serverUrl) {
         if (serverUrl.isNotEmpty() && !hasAsked) {
             hasAsked = true
-            localNetworkPermission.request(serverUrl = serverUrl, onAllowed = {}, onDenied = {})
+            localNetworkPermission.request(serverUrl = serverUrl, onAllowed = { grants++ }, onDenied = {})
         }
     }
 
     val isBlocked = rememberIsLocalNetworkBlocked(serverUrl)
+    var wasBlocked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isBlocked) {
+        if (isBlocked) {
+            wasBlocked = true
+        } else if (wasBlocked) {
+            wasBlocked = false
+            grants++
+        }
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         if (isBlocked) {
             LocalNetworkBannerContent(onOpenSettingsClick = openAppSettings)
@@ -80,7 +98,9 @@ internal fun LocalNetworkBanner(
                 .fillMaxWidth()
                 .then(if (isBlocked) Modifier.consumeWindowInsets(bannerInsets) else Modifier)
         ) {
-            content()
+            CompositionLocalProvider(LocalNetworkGrants provides grants) {
+                content()
+            }
         }
     }
 }

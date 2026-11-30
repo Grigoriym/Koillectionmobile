@@ -23,6 +23,7 @@
     <string name="error_http">The server answered with an error (HTTP %1$d).</string>
     <string name="retry">Try again</string>
     <string name="login_error_local_network_denied">Not sent: this server is on your local network, and the app may not reach it. Turn on local network access for this app in the Android settings.</string>
+    <string name="login_open_app_settings">Open Android settings</string>
 
     <string name="login_settings">Settings</string>
 

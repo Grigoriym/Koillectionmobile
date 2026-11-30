@@ -8,6 +8,8 @@ data class LoginUiState(
     val password: String = "",
     val isLoading: Boolean = false,
     val error: NativeText = NativeText.Empty,
+    /** The error is the denied local network: the screen offers the app's system settings. */
+    val isLocalNetworkDenied: Boolean = false,
     val onServerUrlChange: (String) -> Unit = {},
     val onUsernameChange: (String) -> Unit = {},
     val onPasswordChange: (String) -> Unit = {},
@@ -27,7 +29,7 @@ data class LoginUiState(
 
     /** The password stays out of logs and crash reports. */
     override fun toString(): String = "LoginUiState(serverUrl=$serverUrl, username=$username, password=REDACTED, " +
-        "isLoading=$isLoading, error=$error)"
+        "isLoading=$isLoading, error=$error, isLocalNetworkDenied=$isLocalNetworkDenied)"
 
     private companion object {
         const val CLEARTEXT_SCHEME = "http://"

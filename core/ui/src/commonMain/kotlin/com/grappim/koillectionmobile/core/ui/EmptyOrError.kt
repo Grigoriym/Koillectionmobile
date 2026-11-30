@@ -10,6 +10,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -23,6 +29,10 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * The [error] with a retry button, or [emptyText] when there is no error. It scrolls, so a pull to
  * refresh around it works too.
+ *
+ * After a local network grant ([LocalNetworkGrants]) it presses retry once for the user. The count
+ * it has seen is saved with the screen, so a screen further back on the stack retries when the user
+ * goes back to it.
  */
 @Composable
 fun EmptyOrError(
@@ -32,6 +42,16 @@ fun EmptyOrError(
     modifier: Modifier = Modifier,
     retryEnabled: Boolean = true
 ) {
+    val grants = LocalNetworkGrants.current
+    var seenGrants by rememberSaveable { mutableIntStateOf(grants) }
+    val currentOnRetry by rememberUpdatedState(onRetry)
+    LaunchedEffect(grants) {
+        if (grants > seenGrants) {
+            seenGrants = grants
+            if (error.isNotEmpty() && retryEnabled) currentOnRetry()
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()

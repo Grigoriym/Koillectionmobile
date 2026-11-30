@@ -214,6 +214,37 @@ class LoginViewModelTest {
     }
 
     @Test
+    fun `a denied local network offers the app settings`() {
+        val sut = filledViewModel()
+
+        sut.uiState.value.onLocalNetworkDenied()
+
+        assertTrue(sut.uiState.value.isLocalNetworkDenied)
+    }
+
+    @Test
+    fun `editing a field hides the app settings offer`() {
+        val sut = filledViewModel()
+        sut.uiState.value.onLocalNetworkDenied()
+
+        sut.uiState.value.onServerUrlChange(SERVER_URL)
+
+        assertFalse(sut.uiState.value.isLocalNetworkDenied)
+    }
+
+    @Test
+    fun `another login error offers no app settings`() {
+        repository.result = CompletableDeferred(LoginResult.Unreachable)
+        val sut = filledViewModel()
+        sut.uiState.value.onLocalNetworkDenied()
+
+        sut.uiState.value.onLogInClick()
+
+        assertEquals(NativeText.Resource(RString.login_error_unreachable), sut.uiState.value.error)
+        assertFalse(sut.uiState.value.isLocalNetworkDenied)
+    }
+
+    @Test
     fun `an http server URL shows the cleartext warning`() {
         val sut = LoginViewModel(repository)
 

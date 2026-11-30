@@ -12,6 +12,8 @@ kotlin {
             implementation(projects.core.api)
             // `PlatformPhotoModule` in `AppModule`.
             implementation(projects.core.photos)
+            // `LocalNetworkGrants`, which the local network banner provides.
+            implementation(projects.core.ui)
             // The local network banner's text.
             implementation(projects.strings)
             implementation(libs.grappim.kit.uikit)

@@ -862,6 +862,8 @@ Compose:
         active: true
         # -- You can optionally define a list of CompositionLocals that are allowed here
         allowedCompositionLocals:
+            # The shell counts local network grants; every error view reads it (M14.22).
+            - LocalNetworkGrants
     CompositionLocalNaming:
         active: true
     ContentEmitterReturningValues:

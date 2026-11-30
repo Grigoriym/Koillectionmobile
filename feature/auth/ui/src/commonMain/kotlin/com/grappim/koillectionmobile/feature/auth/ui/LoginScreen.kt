@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,9 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grappim.kit.uikit.asString
 import com.grappim.koillectionmobile.feature.auth.ui.permission.rememberLocalNetworkPermissionRequest
+import com.grappim.koillectionmobile.feature.auth.ui.permission.rememberOpenAppSettings
 import com.grappim.koillectionmobile.strings.RString
 import com.grappim.koillectionmobile.strings.generated.resources.login_button
 import com.grappim.koillectionmobile.strings.generated.resources.login_cleartext_warning
+import com.grappim.koillectionmobile.strings.generated.resources.login_open_app_settings
 import com.grappim.koillectionmobile.strings.generated.resources.login_password_hide
 import com.grappim.koillectionmobile.strings.generated.resources.login_password_label
 import com.grappim.koillectionmobile.strings.generated.resources.login_password_show
@@ -60,6 +63,7 @@ fun LoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val localNetworkPermission = rememberLocalNetworkPermissionRequest()
+    val openAppSettings = rememberOpenAppSettings()
 
     // Here and not in the Button, so the keyboard's Done goes through it as well.
     LoginContent(
@@ -75,12 +79,18 @@ fun LoginScreen(
             }
         ),
         onSettingsClick = onSettingsClick,
+        onOpenAppSettingsClick = openAppSettings,
         modifier = modifier
     )
 }
 
 @Composable
-private fun LoginContent(uiState: LoginUiState, onSettingsClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun LoginContent(
+    uiState: LoginUiState,
+    onSettingsClick: () -> Unit,
+    onOpenAppSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val focusManager = LocalFocusManager.current
     val isEnabled = !uiState.isLoading
     var isPasswordVisible by rememberSaveable { mutableStateOf(false) }
@@ -164,6 +174,12 @@ private fun LoginContent(uiState: LoginUiState, onSettingsClick: () -> Unit, mod
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
+            }
+
+            if (uiState.isLocalNetworkDenied) {
+                OutlinedButton(onClick = onOpenAppSettingsClick, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(RString.login_open_app_settings))
+                }
             }
 
             if (uiState.isLoading) {

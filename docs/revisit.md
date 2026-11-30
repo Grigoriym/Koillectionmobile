@@ -34,12 +34,12 @@ cold session can act on it. Delete an entry when it's fixed.
   denied at Log in gives `login_error_local_network_denied` and sends no request; allowed logs in;
   a revoke while logged in shows `LocalNetworkBanner` (`composeApp/.../LocalNetworkBanner.kt`),
   which leaves after a grant; the banner takes the status bar inset and the screen below does not
-  add a second gap. Run it on a working API 37 AVD or an Android 17 phone.
+  add a second gap. Added by M14.22: the denied message at Log in shows "Open Android settings",
+  which opens the app's system page; after a grant, a screen showing a load error (`EmptyOrError`,
+  `core:ui`) loads again without a tap, at once on the open screen and on Back for one further
+  back. Check this also on a first run that asks from the banner (`LocalNetworkBanner`). Run it on
+  a working API 37 AVD or an Android 17 phone.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.23.
-- 2026-11-16 (M4.1) — Known limits carried over from wallosmobile (its `docs/revisit.md` §6):
-  screens do not reload after a grant (the collection list needs Try again); the denied message at
-  Log in has no "Open settings" action. `feature/auth/ui/.../permission/`.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.22.
 - 2026-11-27 (M14.14) — MASVS-PRIVACY-4: a session that ends because the server rejects the
   silent re-login keeps the image caches. `BearerAuth.logIn` (`core/api/.../BearerAuth.kt:80`) calls
   `sessionStorage.clearSession()`, and the app swaps to the login screen; only the drawer's Log out
