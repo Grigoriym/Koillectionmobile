@@ -22,7 +22,8 @@ this app.
 
 - An earlier step can leave the app logged in to a front port that is not running (M14.12's
   `:8299/sub`, M4.3's `:8295`): the collection list says "The server does not answer". Then
-  `pm clear` and log in to `http://10.0.2.2:8290` (M14.15, M14.16).
+  `pm clear` and log in to `http://10.0.2.2:8290`. This happened in M14.15, M14.16 and M14.21:
+  expect it, and check the first screen after launch before the step's own check.
 - A fresh install has no session, so the app opens on the login side. The startup branch
   reads `SessionStorage.isLoggedIn` (a token and credentials that decrypt). `pm clear`
   returns the app to login.
@@ -92,8 +93,11 @@ this app.
   last; a refresh check reads the last rows after a fling to the bottom. Run it with no process
   death since the collection screen opened: a restore creates its ViewModel after the save, so
   the item shows even without the refresh signal. The photo cache is
-  `run-as com.grappim.koillectionmobile.debug ls /data/data/com.grappim.koillectionmobile.debug/cache/photos`
-  (a relative `cache/photos` fails under `run-as sh -c`).
+  `run-as com.grappim.koillectionmobile.debug ls /data/data/com.grappim.koillectionmobile.debug/cache/photos`.
+  M14.21 also read it as `run-as <pkg> sh -c 'ls cache/photos'` with no error.
+- Orphan photos (M14.21): a Recents swipe with the process alive clears the form, and its
+  `onCleared` deletes the photo. To leave an orphan file, Home, `am kill`, then swipe the task
+  away. The next start deletes it; a restore after `am kill` alone keeps it.
 - Field rows (M3.7): the "Value" field is multi-line, so `KEYCODE_TAB` types a tab into it instead
   of moving on. Tap each Label and Value field by its fresh bounds. Back (arrow or system) on a
   form with any input opens "Discard this item?": tap "Discard" to leave, "Keep editing" to stay.

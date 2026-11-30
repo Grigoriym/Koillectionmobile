@@ -149,6 +149,10 @@ extension import. Ktor's `url.fullPath` and `url.encodedPath`, and kotlinx-seria
 `decodeFromJsonElement<T>()`, are extensions, and so is grappim-kit's
 `NativeText.asString()`. Import them by name.
 
+okio's `FileSystem.SYSTEM` does not resolve in `commonMain` (jvm + Android + iOS); `jvmTest`
+passes and only `build` fails. Take a `FileSystem` parameter and pass `SYSTEM` from the platform
+(`deleteOrphanPhotos`, M14.21).
+
 A `@Serializable` sealed subclass must not have a property named `type`: it clashes with the
 default class discriminator, and the encode throws at runtime, not at compile time
 (`EditRow.Text` says `datumType` for this reason).
