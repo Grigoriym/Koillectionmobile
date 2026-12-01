@@ -24,6 +24,7 @@ cold session can act on it. Delete an entry when it's fixed.
   (`DrawerViewModel.logOut`, `composeApp`) clears the `ImageLoader`'s memory and disk caches.
   `core:api` has no `ImageLoader`. Fix option: clear the caches where the app reacts to
   `SessionStorage.isLoggedIn` turning `false`, which covers both paths.
+  Verdict (user, 2026-12-01): fix next, M14.28.
 - 2026-11-16 (M4.5) — MASVS-PRIVACY-1: `ACCESS_NETWORK_STATE`
   (`androidApp/src/main/AndroidManifest.xml:5`) has no user in app code. Coil's network fetcher
   may use it. Check the merged release manifest (M14.2) and the libraries before removing it.
@@ -42,3 +43,4 @@ cold session can act on it. Delete an entry when it's fixed.
   `value`). M14.15 fixed only `checkbox` and `choice-list`. Fix option: join the entries with
   commas, as for `choice-list` (`pickedChoices` reads the same JSON array). Check what the web
   item page shows first. `date` is also shown unformatted (`2024-01-31`).
+  Verdict (user, 2026-12-01): fix next, M14.27.
