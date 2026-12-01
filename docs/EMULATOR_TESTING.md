@@ -62,6 +62,10 @@ this app.
   image, plus `journal`). The collection list alone fills it, so no item needs opening. List it with
   `run-as com.grappim.koillectionmobile.debug sh -c 'cd /data/data/com.grappim.koillectionmobile.debug/cache && find . -type f'`.
   After Log out only `journal` stays.
+  To end the session from the server side (M14.28), rename the user on the test DB
+  (`update koi_user set username='tester_off' where username='tester'` in `koillection-test-db`):
+  the JWT and the silent re-login then both get 401. Open an item to send a request; the `Books`
+  screen has no pull to refresh. The app shows login. Rename the user back after.
 - Log out (M2.6) is "Log out" in the drawer. After it the
   login form shows only the server URL. A collection made through the API shows in the list after a
   pull to refresh: `input swipe 540 400 540 1800 800`. A 300 ms swipe from y 600 did not refresh

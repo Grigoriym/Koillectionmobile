@@ -18,13 +18,6 @@ cold session can act on it. Delete an entry when it's fixed.
   `AddItemViewModel.kt` (`feature/items/ui`, `Throwable.toSaveMessage`) is the same mapping as
   `core:form`'s `toSaveMessage` with the `add_item_save_error_*` strings, whose text may differ.
   Verdict (user, 2026-11-25, M14.1) covered M14.10 and M14.11; these two copies need their own.
-- 2026-11-27 (M14.14) — MASVS-PRIVACY-4: a session that ends because the server rejects the
-  silent re-login keeps the image caches. `BearerAuth.logIn` (`core/api/.../BearerAuth.kt:80`) calls
-  `sessionStorage.clearSession()`, and the app swaps to the login screen; only the drawer's Log out
-  (`DrawerViewModel.logOut`, `composeApp`) clears the `ImageLoader`'s memory and disk caches.
-  `core:api` has no `ImageLoader`. Fix option: clear the caches where the app reacts to
-  `SessionStorage.isLoggedIn` turning `false`, which covers both paths.
-  Verdict (user, 2026-12-01): fix next, M14.28.
 - 2026-11-16 (M4.5) — MASVS-PRIVACY-1: `ACCESS_NETWORK_STATE`
   (`androidApp/src/main/AndroidManifest.xml:5`) has no user in app code. Coil's network fetcher
   may use it. Check the merged release manifest (M14.2) and the libraries before removing it.

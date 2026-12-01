@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import coil3.ImageLoader
 import com.grappim.kit.uikit.KitTheme
 import com.grappim.koillectionmobile.core.storage.SessionStorage
 import org.koin.compose.koinInject
@@ -23,9 +24,16 @@ import org.koin.compose.koinInject
  * The startup branch is state, not navigation: [SessionStorage.isLoggedIn] is the one source of
  * truth. A login and a log-out both swap the whole tree, and neither side calls the other. Login
  * is not a `NavKey`, so it never enters a back stack (wallosmobile's `WallosAppContent`).
+ *
+ * The image caches are cleared here too, for the same reason: every session end passes through
+ * `isLoggedIn` (`clearImageCachesWhenLoggedOut`, M14.28).
  */
 @Composable
-fun KoillectionAppContent(modifier: Modifier = Modifier, sessionStorage: SessionStorage = koinInject()) {
+fun KoillectionAppContent(
+    modifier: Modifier = Modifier,
+    sessionStorage: SessionStorage = koinInject(),
+    imageLoader: ImageLoader = koinInject()
+) {
     /*
      * The saved seed is load-bearing. `isLoggedIn` is a DataStore flow with no value for the first
      * frame. Without the seed, the shell composes in a later pass, and `rememberNavBackStack`
@@ -36,6 +44,10 @@ fun KoillectionAppContent(modifier: Modifier = Modifier, sessionStorage: Session
 
     LaunchedEffect(isLoggedIn) {
         lastKnownLoggedIn = isLoggedIn
+    }
+
+    LaunchedEffect(sessionStorage, imageLoader) {
+        clearImageCachesWhenLoggedOut(sessionStorage.isLoggedIn, imageLoader)
     }
 
     KitTheme(
