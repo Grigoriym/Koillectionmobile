@@ -190,6 +190,11 @@ start of any step that touches the API. Facts that shape the design:
     `"0"`; `choice-list` a JSON array string (`["Hardcover","Ebook"]`) plus the `choiceList` IRI;
     `number` `"352"`; `date` `"2026-11-17"` (`Y-m-d`). A `checkbox` value `"true"` got 422 (`value:
     Value must be '0' or '1'`). These match the web form (`DatumType.php`).
+  - The web item page shows a `date` in the user's `dateFormat` (`User.php`, one of
+    `DateFormatEnum::FORMATS`: `d`, `m`, `Y` with `/` or `-`; default `Y-m-d`). `GET /api/users`
+    answers only the logged-in user (`OwnershipFilter`), with `dateFormat` in `user:read`. A `list`
+    value is a JSON array string (`["Night Watch", "The Captain"]`); the web page shows one entry
+    per line (M14.27).
   - `DELETE /api/templates/{id}` deleted its fields (each `GET /api/fields/{id}` gave 404:
     `cascade: all`, `orphanRemoval`). A collection that had the template as its default had
     `itemsDefaultTemplate: null` after (`onDelete: SET NULL`). An item's fields have no link to a

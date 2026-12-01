@@ -3,6 +3,7 @@ package com.grappim.koillectionmobile.feature.items.ui
 import com.grappim.kit.testing.MainDispatcherRule
 import com.grappim.kit.uikit.NativeText
 import com.grappim.koillectionmobile.core.domain.KoillectionError
+import com.grappim.koillectionmobile.feature.auth.domain.AccountRepository
 import com.grappim.koillectionmobile.feature.items.domain.Datum
 import com.grappim.koillectionmobile.feature.items.domain.Image
 import com.grappim.koillectionmobile.feature.items.domain.Item
@@ -34,6 +35,7 @@ class ItemViewModelTest {
 
     private val items = FakeItemsRepository()
     private val tags = FakeTagsRepository()
+    private val account = FakeAccountRepository()
     private val itemListChanges = ItemListChanges()
     private val itemChanges = ItemChanges()
     private val mainDispatcherRule = MainDispatcherRule()
@@ -48,7 +50,7 @@ class ItemViewModelTest {
         mainDispatcherRule.tearDown()
     }
 
-    private fun createSut() = ItemViewModel(DUNE.id, items, tags, itemListChanges, itemChanges)
+    private fun createSut() = ItemViewModel(DUNE.id, items, tags, account, itemListChanges, itemChanges)
 
     private fun queueAll() {
         items.queue()
@@ -114,17 +116,15 @@ class ItemViewModelTest {
 
     @Test
     fun `every text-like type shows its value as text`() {
-        // A checkbox and a choice-list have their own display: ItemFieldTest.
+        // A checkbox, a choice-list, a list and a date have their own display: ItemFieldTest.
         val types = listOf(
             "text",
             "textarea",
             "country",
-            "date",
             "rating",
             "number",
             "price",
-            "link",
-            "list"
+            "link"
         )
         queueAll()
         val sut = createSut()
@@ -135,6 +135,29 @@ class ItemViewModelTest {
             types.map { ItemField.Text(id = it, label = "Label", value = "v-$it") },
             sut.uiState.value.fields
         )
+    }
+
+    @Test
+    fun `a date field shows in the date format of the user`() {
+        account.dateFormat = Result.success("d/m/Y")
+        queueAll()
+        val sut = createSut()
+
+        answerAll(data = Result.success(listOf(datum(id = "d", type = "date", value = "1986-03-15"))))
+
+        assertEquals(listOf(ItemField.Text(id = "d", label = "Label", value = "15/03/1986")), sut.uiState.value.fields)
+    }
+
+    @Test
+    fun `a failed date format read shows the date as stored and no error`() {
+        account.dateFormat = Result.failure(KoillectionError.Network(IllegalStateException("timeout")))
+        queueAll()
+        val sut = createSut()
+
+        answerAll(data = Result.success(listOf(datum(id = "d", type = "date", value = "1986-03-15"))))
+
+        assertEquals(listOf(ItemField.Text(id = "d", label = "Label", value = "1986-03-15")), sut.uiState.value.fields)
+        assertTrue(sut.uiState.value.error.isEmpty())
     }
 
     @Test
@@ -487,6 +510,12 @@ class ItemViewModelTest {
         override suspend fun createTag(label: String): Result<Tag> = error("not used")
 
         override suspend fun setItemTags(itemId: String, tagIds: List<String>): Result<Unit> = error("not used")
+    }
+
+    private class FakeAccountRepository : AccountRepository {
+        var dateFormat: Result<String> = Result.success("Y-m-d")
+
+        override suspend fun getDateFormat(): Result<String> = dateFormat
     }
 
     private companion object {

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.grappim.kit.uikit.NativeText
 import com.grappim.koillectionmobile.core.domain.goneCountsAsDeleted
 import com.grappim.koillectionmobile.core.ui.toMessage
+import com.grappim.koillectionmobile.feature.auth.domain.AccountRepository
 import com.grappim.koillectionmobile.feature.items.domain.ItemChanges
 import com.grappim.koillectionmobile.feature.items.domain.ItemListChanges
 import com.grappim.koillectionmobile.feature.items.domain.ItemsRepository
@@ -24,7 +25,9 @@ import org.koin.core.annotation.KoinViewModel
 
 /**
  * Reads the item, its fields and its tags in parallel. The tags are sorted by label, as the web UI
- * shows them: `Item::$tags` has `OrderBy(label)`, but the API list does not apply it.
+ * shows them: `Item::$tags` has `OrderBy(label)`, but the API list does not apply it. The user's
+ * date format is read with them; when that read fails, a `date` field shows as the server sends it
+ * and the screen shows no error.
  *
  * A delete tells the item's collection to read its list again ([ItemListChanges]). A save on the
  * edit form ([ItemChanges]) reads the item again.
@@ -37,6 +40,7 @@ class ItemViewModel(
     @InjectedParam private val itemId: String,
     private val itemsRepository: ItemsRepository,
     private val tagsRepository: TagsRepository,
+    private val accountRepository: AccountRepository,
     private val itemListChanges: ItemListChanges,
     private val itemChanges: ItemChanges
 ) : ViewModel() {
@@ -88,9 +92,11 @@ class ItemViewModel(
             val item = async { itemsRepository.getItem(itemId) }
             val data = async { itemsRepository.getData(itemId) }
             val tags = async { tagsRepository.getItemTags(itemId) }
+            val dateFormat = async { accountRepository.getDateFormat() }
             val itemResult = item.await()
             val dataResult = data.await()
             val tagsResult = tags.await()
+            val dateFormatResult = dateFormat.await()
             val failure = itemResult.exceptionOrNull()
                 ?: dataResult.exceptionOrNull()
                 ?: tagsResult.exceptionOrNull()
@@ -109,7 +115,7 @@ class ItemViewModel(
                     state.copy(
                         name = itemResult.getOrThrow().name,
                         image = itemResult.getOrThrow().image,
-                        fields = dataResult.getOrThrow().map { it.toField() },
+                        fields = dataResult.getOrThrow().map { it.toField(dateFormatResult.getOrNull()) },
                         tags = tagsResult.getOrThrow().map { it.label }.sortedWith(String.CASE_INSENSITIVE_ORDER),
                         isLoading = false,
                         error = NativeText.Empty

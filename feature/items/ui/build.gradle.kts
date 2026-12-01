@@ -16,6 +16,8 @@ kotlin {
             implementation(projects.feature.templates.domain)
             // The add form reads its collection's default template.
             implementation(projects.feature.collections.domain)
+            // The item screen shows a `date` field in the user's date format.
+            implementation(projects.feature.auth.domain)
             // `KoillectionError`, to pick the error message.
             implementation(projects.core.domain)
             // `Rotation` in the form state.

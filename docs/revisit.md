@@ -37,10 +37,3 @@ cold session can act on it. Delete an entry when it's fixed.
   image.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.26.
   Fixed in M14.26 (2026-11-30): the screen shows the image at the top.
-- 2026-11-27 (M14.15) — The item screen shows a `list` value as the server stores it, a JSON array
-  (`["Night Watch"]` for the seed's "Characters" field)
-  (`feature/items/ui/.../ItemField.kt`, `Datum.toField`: a `list` falls through to the raw
-  `value`). M14.15 fixed only `checkbox` and `choice-list`. Fix option: join the entries with
-  commas, as for `choice-list` (`pickedChoices` reads the same JSON array). Check what the web
-  item page shows first. `date` is also shown unformatted (`2024-01-31`).
-  Verdict (user, 2026-12-01): fix next, M14.27.
