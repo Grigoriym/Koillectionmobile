@@ -1,6 +1,6 @@
 # koillectionmobile checklist
 
-**Current step:** M14.2. M14.26 done 2026-11-30. M14.25 done 2026-11-30. M14.24 done 2026-11-30. M14.23 done 2026-11-30. M14.22 done 2026-11-30. M14.21 done 2026-11-30. M14.20 done 2026-11-30. M14.19 done 2026-11-30. M14.18 done 2026-11-30. M14.17 done 2026-11-29. M14.16 done 2026-11-29. M14.15 done 2026-11-27. M14.14 done 2026-11-27. M14.13 done 2026-11-26. M14.12 done 2026-11-26. M14.11 done 2026-11-26. M14.10 done 2026-11-26. M14.9 done 2026-11-25. M14.8 done 2026-11-25. M14.1 done 2026-11-25. M13 done 2026-11-25. M13.4 done 2026-11-25. M13.3 done 2026-11-25. M13.2 done 2026-11-25. M13.1 done 2026-11-25. M13 broken into steps 2026-11-25. M12 done 2026-11-25. M12.5 done 2026-11-25. M12.4 done 2026-11-25. M12.3 done 2026-11-25. M12.2 done 2026-11-25. M12.1 done 2026-11-25. M12 broken into steps 2026-11-25. The user's UX notes from checking the app become steps in the UX pass below when they send them; the final review of the whole app comes after M12 and M13. M11.15 done 2026-11-25. M11.14 done 2026-11-24. M11.13 done 2026-11-24. M11.12 done 2026-11-24. M11.11 done 2026-11-23. M11.10 done 2026-11-23. M11.9 done 2026-11-23. M11 done 2026-11-23. M11.8 done 2026-11-23. M11.7 done 2026-11-23. M11.6 done 2026-11-23. M11.5 done 2026-11-23. M11.4 done 2026-11-23. M11.3 done 2026-11-23. M11.2 done 2026-11-23. M11.1 done 2026-11-23. M11 broken into steps 2026-11-23. M10 done 2026-11-23. M10.6 done 2026-11-23. M10.5 done 2026-11-22. M10.4 done 2026-11-22. M10.3 done 2026-11-22. M10.2 done 2026-11-22. M10.1 done 2026-11-22. M10 broken into steps 2026-11-22. M9 done 2026-11-22. M9.8 done 2026-11-22. M9.7 done 2026-11-22. M9.6 done 2026-11-22. M9.5 done 2026-11-21. M9.4 done 2026-11-21. M9.3 done 2026-11-21. M9.2 done 2026-11-21. M9.1 done 2026-11-21. M9 broken into steps 2026-11-19. M8 done 2026-11-19. M8.9 done 2026-11-19. M8.8 done 2026-11-19. M8.7 done 2026-11-19. M8.6 done 2026-11-18. M8.5 done 2026-11-18. M8.4 done 2026-11-18. M8.3 done 2026-11-17. M8.2 done 2026-11-17. M8.1 done 2026-11-17. M8 broken into steps 2026-11-17; the other areas became M9–M13 and the release moved to M14 (user, 2026-11-17). M7 done 2026-11-17. M7.7 done 2026-11-17. M7.6 done 2026-11-17. M7.5 done 2026-11-17. M7.4 done 2026-11-17. M7.3 done 2026-11-17. M7.2 done 2026-11-17. M7.1 done 2026-11-17. M7 broken into steps 2026-11-17. M6 done 2026-11-17. M6.6 done 2026-11-17. M6.5 done 2026-11-16. M6.4 done 2026-11-16. M6.3 done 2026-11-16. M6.2 done 2026-11-16. M6.1 done 2026-11-16. M6 broken into steps 2026-11-16. M5 done 2026-11-16. M5.7 done 2026-11-16. M5.6 done 2026-11-16. M5.5 done 2026-11-16. M5.4 done 2026-11-16. M5.3 done 2026-11-16. M5.2 done 2026-11-16. M5.1 done 2026-11-16. M5 broken into steps 2026-11-16. M4 done 2026-11-16. M4.4 done 2026-11-16. M4.3 done 2026-11-16. M4.2 done 2026-11-16. M4.1 done 2026-11-16 without its device checks (see its Note). The release moved to M9 (user, 2026-11-16). M3 done 2026-11-15, M2 done 2026-11-15, M1 done 2026-11-15, M0 done 2026-11-14 (all archived). Plan §5 decisions 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 and 16 are settled.
+**Current step:** none open for a session; M14.2–M14.7 (release) are the user's (user, 2026-12-01). M14.26 done 2026-11-30. M14.25 done 2026-11-30. M14.24 done 2026-11-30. M14.23 done 2026-11-30. M14.22 done 2026-11-30. M14.21 done 2026-11-30. M14.20 done 2026-11-30. M14.19 done 2026-11-30. M14.18 done 2026-11-30. M14.17 done 2026-11-29. M14.16 done 2026-11-29. M14.15 done 2026-11-27. M14.14 done 2026-11-27. M14.13 done 2026-11-26. M14.12 done 2026-11-26. M14.11 done 2026-11-26. M14.10 done 2026-11-26. M14.9 done 2026-11-25. M14.8 done 2026-11-25. M14.1 done 2026-11-25. M13 done 2026-11-25. M13.4 done 2026-11-25. M13.3 done 2026-11-25. M13.2 done 2026-11-25. M13.1 done 2026-11-25. M13 broken into steps 2026-11-25. M12 done 2026-11-25. M12.5 done 2026-11-25. M12.4 done 2026-11-25. M12.3 done 2026-11-25. M12.2 done 2026-11-25. M12.1 done 2026-11-25. M12 broken into steps 2026-11-25. The user's UX notes from checking the app become steps in the UX pass below when they send them; the final review of the whole app comes after M12 and M13. M11.15 done 2026-11-25. M11.14 done 2026-11-24. M11.13 done 2026-11-24. M11.12 done 2026-11-24. M11.11 done 2026-11-23. M11.10 done 2026-11-23. M11.9 done 2026-11-23. M11 done 2026-11-23. M11.8 done 2026-11-23. M11.7 done 2026-11-23. M11.6 done 2026-11-23. M11.5 done 2026-11-23. M11.4 done 2026-11-23. M11.3 done 2026-11-23. M11.2 done 2026-11-23. M11.1 done 2026-11-23. M11 broken into steps 2026-11-23. M10 done 2026-11-23. M10.6 done 2026-11-23. M10.5 done 2026-11-22. M10.4 done 2026-11-22. M10.3 done 2026-11-22. M10.2 done 2026-11-22. M10.1 done 2026-11-22. M10 broken into steps 2026-11-22. M9 done 2026-11-22. M9.8 done 2026-11-22. M9.7 done 2026-11-22. M9.6 done 2026-11-22. M9.5 done 2026-11-21. M9.4 done 2026-11-21. M9.3 done 2026-11-21. M9.2 done 2026-11-21. M9.1 done 2026-11-21. M9 broken into steps 2026-11-19. M8 done 2026-11-19. M8.9 done 2026-11-19. M8.8 done 2026-11-19. M8.7 done 2026-11-19. M8.6 done 2026-11-18. M8.5 done 2026-11-18. M8.4 done 2026-11-18. M8.3 done 2026-11-17. M8.2 done 2026-11-17. M8.1 done 2026-11-17. M8 broken into steps 2026-11-17; the other areas became M9–M13 and the release moved to M14 (user, 2026-11-17). M7 done 2026-11-17. M7.7 done 2026-11-17. M7.6 done 2026-11-17. M7.5 done 2026-11-17. M7.4 done 2026-11-17. M7.3 done 2026-11-17. M7.2 done 2026-11-17. M7.1 done 2026-11-17. M7 broken into steps 2026-11-17. M6 done 2026-11-17. M6.6 done 2026-11-17. M6.5 done 2026-11-16. M6.4 done 2026-11-16. M6.3 done 2026-11-16. M6.2 done 2026-11-16. M6.1 done 2026-11-16. M6 broken into steps 2026-11-16. M5 done 2026-11-16. M5.7 done 2026-11-16. M5.6 done 2026-11-16. M5.5 done 2026-11-16. M5.4 done 2026-11-16. M5.3 done 2026-11-16. M5.2 done 2026-11-16. M5.1 done 2026-11-16. M5 broken into steps 2026-11-16. M4 done 2026-11-16. M4.4 done 2026-11-16. M4.3 done 2026-11-16. M4.2 done 2026-11-16. M4.1 done 2026-11-16 without its device checks (see its Note). The release moved to M9 (user, 2026-11-16). M3 done 2026-11-15, M2 done 2026-11-15, M1 done 2026-11-15, M0 done 2026-11-14 (all archived). Plan §5 decisions 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 and 16 are settled.
 
 ## How to use this
 
@@ -71,46 +71,12 @@ icon (M14.4) and the release keystores (M14.5). Those steps wait for them; the o
   user's verdict, written in the entry.
   Note: done 2026-11-25. The user's server is served by `tailscale serve` at path `/` on its own
   port: no subpath. The user put every entry before release. The fixes are M14.8–M14.26 below;
-  they run after M14.1 and before M14.2.
+  they run after M14.1 and before the release steps.
   `ACCESS_NETWORK_STATE` went into M14.2.
-- [ ] **M14.2** — R8 release build. `assembleFdroidRelease` and `assembleGplayRelease` build with
-  minify and resource shrinking on (never run so far; `androidApp/proguard-rules.pro` is empty).
-  Sign the `fdroidRelease` APK by hand with the debug key (`apksigner`, no build change) and run
-  login, browse and add item on the emulator against the local test instance. Add a keep rule
-  only for what R8 breaks. Read the merged release manifest: remove `ACCESS_NETWORK_STATE` if no
-  library needs it (`docs/revisit.md`, M4.5).
-  **Verify:** both release tasks pass; the hand-signed APK passes the flow on the emulator; the
-  merged manifest's permissions are each explained in the Note.
-- [ ] **M14.3** — Store texts. `README.md` (what the app does, unofficial and not affiliated with
-  Koillection, the Koillection version it was tested against, where to install it), a privacy
-  policy (Play needs one; the app talks only to the user's own server), and
-  `fastlane/metadata/android/en-US/` (title, short and full description, `changelogs/1.txt`,
-  phone screenshots). Screenshots come from the local test instance, which is a copy of the
-  user's real catalogue: the user approves what they show before they are committed.
-  **Verify:** the user approves the texts and the screenshots.
-- [ ] **M14.4** — Launcher icon, from the image the user provides (waits for it). Adaptive icon
-  with a monochrome layer, plus the 512px `fastlane/.../images/icon.png`.
-  **Verify:** the icon shows on the emulator launcher, light and dark.
-- [ ] **M14.5** — Release signing (waits for the user's keystores). Port wallosmobile's
-  per-flavor signing configs: keystore files at the repo root (gitignored), passwords from env
-  vars. Turn off the APK dependency-info block, which F-Droid's scanner rejects. Confirm with the
-  user whether wallosmobile's signed `fdroidDebug` channel is wanted here too.
-  **Verify:** `apksigner verify --print-certs` shows the right certificate for each flavor; the
-  `fdroid` APK has no extra signing block.
-- [ ] **M14.6** — Release workflow. Port wallosmobile's `release.yml`: a `v*` tag builds the signed
-  APKs and the `gplay` AAB and attaches them to a GitHub release. Ask the user before this step
-  whether the branch flow switches now (ground rules: `dev`/`main` + PRs near release), because
-  wallosmobile's `release-prepare`/`release-finalize` need it.
-  **Verify:** a manual run on a pre-release tag attaches signed artifacts that pass `apksigner`.
-- [ ] **M14.7** — First release `0.1.0` (version code 1). Tag it, then the IzzyOnDroid inclusion
-  request and the Play upload (internal testing first). Each outward step needs the user's go.
-  **Verify:** the GitHub release exists; the IzzyOnDroid request and the Play upload are done or
-  handed to the user with what they need.
-
 ### Release blockers (from M14.1)
 
 The user's verdicts on `docs/revisit.md` (2026-11-25). Run these in order after M14.1 and before
-M14.2. Each step deletes its revisit entry (or its part of a shared entry) when it is done. The
+the release steps. Each step deletes its revisit entry (or its part of a shared entry) when it is done. The
 shared code comes first, so the fixes after it change one copy, not three.
 
 - [x] **M14.8** — Koin `includes` test (`docs/revisit.md`, M4.2). A `jvmTest` that finds every
@@ -281,3 +247,41 @@ shared code comes first, so the fixes after it change one copy, not three.
   Note: done 2026-11-30. The user chose a square image (120 dp), centered above the search field;
   it scrolls away with the list. The search field became a list row for that. An empty collection
   shows the image above the empty text. A mutation (drop the image on load) failed the edit test.
+
+### Release steps
+
+The user does these steps by themselves (user, 2026-12-01). They moved here from after M14.1.
+
+- [ ] **M14.2** — R8 release build. `assembleFdroidRelease` and `assembleGplayRelease` build with
+  minify and resource shrinking on (never run so far; `androidApp/proguard-rules.pro` is empty).
+  Sign the `fdroidRelease` APK by hand with the debug key (`apksigner`, no build change) and run
+  login, browse and add item on the emulator against the local test instance. Add a keep rule
+  only for what R8 breaks. Read the merged release manifest: remove `ACCESS_NETWORK_STATE` if no
+  library needs it (`docs/revisit.md`, M4.5).
+  **Verify:** both release tasks pass; the hand-signed APK passes the flow on the emulator; the
+  merged manifest's permissions are each explained in the Note.
+- [ ] **M14.3** — Store texts. `README.md` (what the app does, unofficial and not affiliated with
+  Koillection, the Koillection version it was tested against, where to install it), a privacy
+  policy (Play needs one; the app talks only to the user's own server), and
+  `fastlane/metadata/android/en-US/` (title, short and full description, `changelogs/1.txt`,
+  phone screenshots). Screenshots come from the local test instance, which is a copy of the
+  user's real catalogue: the user approves what they show before they are committed.
+  **Verify:** the user approves the texts and the screenshots.
+- [ ] **M14.4** — Launcher icon, from the image the user provides (waits for it). Adaptive icon
+  with a monochrome layer, plus the 512px `fastlane/.../images/icon.png`.
+  **Verify:** the icon shows on the emulator launcher, light and dark.
+- [ ] **M14.5** — Release signing (waits for the user's keystores). Port wallosmobile's
+  per-flavor signing configs: keystore files at the repo root (gitignored), passwords from env
+  vars. Turn off the APK dependency-info block, which F-Droid's scanner rejects. Confirm with the
+  user whether wallosmobile's signed `fdroidDebug` channel is wanted here too.
+  **Verify:** `apksigner verify --print-certs` shows the right certificate for each flavor; the
+  `fdroid` APK has no extra signing block.
+- [ ] **M14.6** — Release workflow. Port wallosmobile's `release.yml`: a `v*` tag builds the signed
+  APKs and the `gplay` AAB and attaches them to a GitHub release. Ask the user before this step
+  whether the branch flow switches now (ground rules: `dev`/`main` + PRs near release), because
+  wallosmobile's `release-prepare`/`release-finalize` need it.
+  **Verify:** a manual run on a pre-release tag attaches signed artifacts that pass `apksigner`.
+- [ ] **M14.7** — First release `0.1.0` (version code 1). Tag it, then the IzzyOnDroid inclusion
+  request and the Play upload (internal testing first). Each outward step needs the user's go.
+  **Verify:** the GitHub release exists; the IzzyOnDroid request and the Play upload are done or
+  handed to the user with what they need.
