@@ -113,3 +113,4 @@ entries get deleted — see /finalize.
 - 2026-11-30 — (M14.23) After `pm revoke` the banner's permission ask did not come back: the revoke kills the process but keeps the task, so the saved "asked" flag returned. `am force-stop` first.
 - 2026-12-01 — (M14.28) A pull-to-refresh swipe on the `Books` screen did nothing; that screen has none. Opening an item sent the request instead.
 - 2026-12-02 — keytool `-importkeystore -srckeypass` ignores the key password on a PKCS12 store and reported a false "key pass FAILED". A Java `KeyStore.getKey(alias, keyPass)` check was the real test.
+- 2026-12-02 — `gh pr edit` failed with a GraphQL "Projects (classic) is being deprecated" error; `gh api -X PATCH repos/.../pulls/<n>` worked.
