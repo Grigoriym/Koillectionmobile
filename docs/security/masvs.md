@@ -45,9 +45,9 @@ reason. No row here is a claim of compliance: see "Needs a device or an APK".
 | MASVS-CODE-3 | Pass | `renovate.json` with `osvVulnerabilityAlerts` (M4.5). The user installed the Renovate GitHub app on 2026-11-16; its first run opened the Dependency Dashboard (issue #2) and PR #1, with no config error. GitHub's own vulnerability alerts are off. |
 | MASVS-CODE-4 | Pass (source) | `Json { ignoreUnknownKeys = true }` (`NetworkModule.kt:42`). Error bodies that are not JSON read as no message (`ErrorMapping.kt:40`, `ProxyRejection.kt:35`). Server text is shown as plain `Text`; the app opens no server-supplied URL (no `LocalUriHandler`/`openUri`). Image URLs are the server URL plus the server's path (`CollectionMapper.kt:20`, `ItemMapper.kt`), so they stay on the server's host. |
 | MASVS-RESILIENCE-1..4 | Out of scope | See above. |
-| MASVS-PRIVACY-1 | Open | `ACCESS_NETWORK_STATE` is declared (`androidApp/src/main/AndroidManifest.xml:5`); no app code uses it. |
+| MASVS-PRIVACY-1 | Pass | The merged release manifest (M14.2) asks for `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_LOCAL_NETWORK` and androidx's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. `ACCESS_NETWORK_STATE` stays: Coil's `ConnectivityChecker` reads it, and offline it serves images from the disk cache only. Only `MainActivity` and profileinstaller's `ProfileInstallReceiver` (guarded by `android.permission.DUMP`) are exported. |
 | MASVS-PRIVACY-2 | Pass (source) | No analytics, ad id, crash reporter or telemetry dependency (grep of `*.kts`/`*.toml`). The app talks to the user's server only. |
-| MASVS-PRIVACY-3 | Pass (source) | Nothing is collected. The privacy policy is M14.3. |
+| MASVS-PRIVACY-3 | Pass (source) | Nothing is collected. `PRIVACY_POLICY.md` says so (M14.3). |
 | MASVS-PRIVACY-4 | Pass | Log out clears the username, password and JWT (`SessionStorageImpl.kt:67-73`). The image loader's memory and disk caches are cleared each time `SessionStorage.isLoggedIn` is `false` (`clearImageCachesWhenLoggedOut`, run by `KoillectionAppContent`; M14.28). That covers the drawer's Log out and a session that ends because the server rejects the re-login (`BearerAuth.kt:80`). On the emulator only Coil's `journal` stays in `cache/coil3_disk_cache/` after either path. |
 
 ## Accepted deviations
@@ -68,7 +68,7 @@ The STORAGE-2 (`allowBackup`), PLATFORM-3, CODE-1 and CODE-2 rows: accepted by t
 
 | Control | Finding | Where | Severity |
 |---|---|---|---|
-| MASVS-PRIVACY-1 | `ACCESS_NETWORK_STATE` declared but unused by app code. A library may use it (Coil's network fetcher checks connectivity when the permission is granted): check the merged manifest before removing it. | `androidApp/src/main/AndroidManifest.xml:5` | Low |
+| — | None open (M14.2 closed PRIVACY-1). | | |
 
 Each Open row has a `docs/revisit.md` entry.
 
@@ -76,7 +76,6 @@ Each Open row has a `docs/revisit.md` entry.
 
 | Control | Check | Why source can't answer it |
 |---|---|---|
-| MASVS-PRIVACY-1, PLATFORM-1, STORAGE-2 | The merged release manifest: permissions and components the libraries add, `allowBackup`, `exported`. | Manifest merging happens at build time (M14.2 builds the release APK). |
 | MASVS-STORAGE-2 | A backup and restore (`bmgr`) logs the user out and carries no readable secret. | Backup contents need a device. |
 | MASVS-STORAGE-2 | No app log lines in logcat from a release build. | Source shows no logger is installed; a library could still log. |
 | MASVS-CRYPTO-1 | The generated key's size (`KeyInfo.getKeySize()`) and whether it is hardware-backed. | The provider default sets it, not the app. |

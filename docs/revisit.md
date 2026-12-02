@@ -18,10 +18,6 @@ cold session can act on it. Delete an entry when it's fixed.
   `AddItemViewModel.kt` (`feature/items/ui`, `Throwable.toSaveMessage`) is the same mapping as
   `core:form`'s `toSaveMessage` with the `add_item_save_error_*` strings, whose text may differ.
   Verdict (user, 2026-11-25, M14.1) covered M14.10 and M14.11; these two copies need their own.
-- 2026-11-16 (M4.5) — MASVS-PRIVACY-1: `ACCESS_NETWORK_STATE`
-  (`androidApp/src/main/AndroidManifest.xml:5`) has no user in app code. Coil's network fetcher
-  may use it. Check the merged release manifest (M14.2) and the libraries before removing it.
-  Verdict (user, 2026-11-25, M14.1): fix before release, M14.2.
 - 2026-11-17 (M6.6) — The collection screen does not show the collection's own image. Only the
   parent's child row and the collection list show it, as a thumbnail (`CollectionScreen.kt:112`
   puts only `uiState.title` in the top bar). After an edit that sets or replaces the image, the
