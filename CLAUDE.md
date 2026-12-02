@@ -127,6 +127,11 @@ first — it is often for a problem this toolchain doesn't have.
   fewer tests than exist, and `-q` hides which test failed (or that it was a compile error).
 - **Send a gate run to a log file, then grep the file** for `BUILD (SUCC|FAIL)|What went wrong`.
   Piping Gradle straight into `grep` has lost the proof. The exit code of such a call is grep's, not Gradle's.
+- **Signed and Firebase variants need inputs a plain run lacks.** `fdroidDebug` and every
+  `*Release` task need the keystores at the repo root and the `KOILLECTION_*` env vars
+  (`docs/machine.local.md` says where they come from on this machine). Crashlytics exists only in a
+  gplay build with `-PgplayBuild` and `androidApp/src/gplay/google-services.json`; `build` runs
+  without it, so a Firebase check needs its own `-PgplayBuild` run. Never pass it to an fdroid task.
 - **Force Gradle tests with `--rerun`** when the test is the proof: an `UP-TO-DATE` task prints
   "BUILD SUCCESSFUL" without running. `--rerun` applies only to the task just before it:
   `:a:jvmTest --rerun :b:jvmTest --rerun`.
