@@ -1,6 +1,7 @@
 package com.grappim.koillectionmobile.composeapp.di
 
 import androidx.lifecycle.SavedStateHandle
+import com.grappim.kit.crash.CrashReporter
 import com.grappim.kit.customheaders.CustomHeaderValidator
 import com.grappim.koillectionmobile.core.photos.PhotoFiles
 import com.grappim.koillectionmobile.feature.albums.domain.AlbumChanges
@@ -98,7 +99,8 @@ class KoinGraphTest {
          *   so Koin is never asked for one (wallosmobile has the same entry).
          * - `SavedStateHandle` (M3.5, `AddItemViewModel`): Koin takes it from the ViewModel's
          *   creation extras when `koinViewModel()` creates it, not from a module.
+         * - `CrashReporter`: flavor code, so `KoillectionApp` adds it at `startKoin` (`androidApp`).
          */
-        val EXTERNALLY_SUPPLIED = listOf(HttpClientEngine::class, SavedStateHandle::class)
+        val EXTERNALLY_SUPPLIED = listOf(HttpClientEngine::class, SavedStateHandle::class, CrashReporter::class)
     }
 }

@@ -8,16 +8,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grappim.kit.customheaders.CustomHeaderError
@@ -47,13 +51,15 @@ import com.grappim.koillectionmobile.strings.generated.resources.custom_headers_
 import com.grappim.koillectionmobile.strings.generated.resources.custom_headers_title
 import com.grappim.koillectionmobile.strings.generated.resources.custom_headers_value_hint
 import com.grappim.koillectionmobile.strings.generated.resources.custom_headers_value_label
+import com.grappim.koillectionmobile.strings.generated.resources.settings_crash_reporting
+import com.grappim.koillectionmobile.strings.generated.resources.settings_crash_reporting_description
 import com.grappim.koillectionmobile.strings.generated.resources.settings_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Today Settings holds one section: the custom headers. The app opens it as [SettingsRoute], a
+ * Settings holds the crash-reporting switch (gplay only) and the custom headers. The app opens it as [SettingsRoute], a
  * drawer section, with [NavigationIconConfig.Menu]. The login screen opens it as state, with
  * [NavigationIconConfig.Back]. The top bar is the caller's: this screen sets its title and
  * [navigationIcon] through `LocalTopBarConfig`.
@@ -62,9 +68,11 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(
     navigationIcon: NavigationIconConfig,
     modifier: Modifier = Modifier,
-    viewModel: CustomHeadersViewModel = koinViewModel()
+    viewModel: CustomHeadersViewModel = koinViewModel(),
+    crashReportingViewModel: CrashReportingViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val crashReportingState by crashReportingViewModel.uiState.collectAsStateWithLifecycle()
     val topBarController = LocalTopBarConfig.current
 
     LaunchedEffect(Unit) {
@@ -75,6 +83,7 @@ fun SettingsScreen(
 
     CustomHeadersSection(
         uiState = uiState,
+        crashReporting = crashReportingState,
         modifier = modifier
             .fillMaxSize()
             .imePadding()
@@ -82,7 +91,11 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun CustomHeadersSection(uiState: CustomHeadersUiState, modifier: Modifier = Modifier) {
+private fun CustomHeadersSection(
+    uiState: CustomHeadersUiState,
+    crashReporting: CrashReportingUiState,
+    modifier: Modifier = Modifier
+) {
     val enabled = !uiState.isSaving
 
     Column(
@@ -91,6 +104,12 @@ private fun CustomHeadersSection(uiState: CustomHeadersUiState, modifier: Modifi
             .padding(SCREEN_PADDING),
         verticalArrangement = Arrangement.spacedBy(ROW_SPACING)
     ) {
+        // Absent, not off, where no reporter exists (fdroid): the choice would do nothing there.
+        if (crashReporting.isAvailable) {
+            CrashReportingRow(checked = crashReporting.isEnabled, onCheckedChange = crashReporting.onToggle)
+            HorizontalDivider()
+        }
+
         Text(text = stringResource(RString.custom_headers_title), style = MaterialTheme.typography.titleMedium)
         Text(text = stringResource(RString.custom_headers_description), style = MaterialTheme.typography.bodyMedium)
 
@@ -120,6 +139,26 @@ private fun CustomHeadersSection(uiState: CustomHeadersUiState, modifier: Modifi
                 Text(stringResource(RString.custom_headers_save))
             }
         }
+    }
+}
+
+/** One toggleable row, so a screen reader reads the label and the switch state together. */
+@Composable
+private fun CrashReportingRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(RString.settings_crash_reporting), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(RString.settings_crash_reporting_description),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

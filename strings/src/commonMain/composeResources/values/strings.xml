@@ -284,6 +284,8 @@
     <string name="edit_item_save_error_duplicate_label">Saving stopped: two fields would have the label "%1$s". Nothing was sent in this try.</string>
 
     <string name="settings_title">Settings</string>
+    <string name="settings_crash_reporting">Crash reporting</string>
+    <string name="settings_crash_reporting_description">Send crash reports to help fix the app</string>
     <string name="custom_headers_title">Custom headers</string>
     <string name="custom_headers_description">Sent with every request to this server. Add them when a reverse proxy in front of Koillection asks for authentication. The app sends its own Authorization header, so the proxy must read another header.</string>
     <string name="custom_headers_name_label">Header name</string>

@@ -15,6 +15,10 @@ this app.
   has a suffix, the class does not).
 - Build and install: `./gradlew :androidApp:assembleGplayDebug`, then
   `adb -s emulator-5554 install -r androidApp/build/outputs/apk/gplay/debug/androidApp-gplay-debug.apk`.
+- Crash reporting (M14.29): Settings shows the "Crash reporting" switch only in a gplay build made
+  with `-PgplayBuild` (and the gitignored `androidApp/src/gplay/google-services.json`). A plain
+  `assembleGplayDebug` has no switch. Crashlytics' own flag is
+  `firebase_crashlytics_collection_enabled` in `shared_prefs/` (`run-as`, debug build).
 - Backend: the local test instance (`docs/local-info.md`), `http://10.0.2.2:8290` from the
   emulator. Start it before any check that logs in.
 

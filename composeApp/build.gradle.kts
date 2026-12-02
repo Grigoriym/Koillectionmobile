@@ -64,6 +64,8 @@ kotlin {
             implementation(libs.koin.test)
             // `HttpClientEngine` in `KoinGraphTest`'s extra types.
             implementation(libs.ktor.core)
+            // `CrashReporter` in `KoinGraphTest`'s extra types.
+            implementation(libs.grappim.kit.crash)
             // `MainDispatcherRule` in `DrawerViewModelTest`.
             implementation(libs.grappim.kit.testing)
             // The repositories resolved in `KoinGraphTest`.

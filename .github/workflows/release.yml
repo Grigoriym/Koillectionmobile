@@ -27,6 +27,7 @@ jobs:
       KOILLECTION_ALIAS_FDROID_DEBUG: ${{ secrets.KOILLECTION_ALIAS_FDROID_DEBUG }}
       KOILLECTION_KEY_PASS_FDROID_DEBUG: ${{ secrets.KOILLECTION_KEY_PASS_FDROID_DEBUG }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ENCODED_GOOGLE_SERVICES_GPLAY: ${{ secrets.KOILLECTION_GOOGLE_SERVICES_GPLAY }}
 
     steps:
       - name: Check out the repo
@@ -63,11 +64,17 @@ jobs:
         env:
           ENCODED_FDROID_DEBUG: ${{ secrets.KOILLECTION_FILE_FDROID_DEBUG }}
 
+      - name: Restore google-services.json
+        run: |
+          mkdir -p androidApp/src/gplay
+          echo "$ENCODED_GOOGLE_SERVICES_GPLAY" | base64 -d > androidApp/src/gplay/google-services.json
+
       - name: Build release Fdroid APKs
         run: ./gradlew :androidApp:assembleFdroidRelease :androidApp:assembleFdroidDebug
 
       - name: Build release Gplay APK and AAB
-        run: ./gradlew :androidApp:assembleGplayRelease :androidApp:bundleGplayRelease
+        # `-PgplayBuild` applies the Firebase plugins; the fdroid build above must run without it.
+        run: ./gradlew :androidApp:assembleGplayRelease :androidApp:bundleGplayRelease -PgplayBuild
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v3

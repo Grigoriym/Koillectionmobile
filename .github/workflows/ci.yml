@@ -31,8 +31,10 @@ jobs:
       KOILLECTION_STORE_PASS_FDROID_DEBUG: ${{ secrets.KOILLECTION_STORE_PASS_FDROID_DEBUG }}
       KOILLECTION_ALIAS_FDROID_DEBUG: ${{ secrets.KOILLECTION_ALIAS_FDROID_DEBUG }}
       KOILLECTION_KEY_PASS_FDROID_DEBUG: ${{ secrets.KOILLECTION_KEY_PASS_FDROID_DEBUG }}
-      # GitHub gives no secrets to a pull_request run from a fork. Without the keystore, the run
-      # compiles fdroidDebug instead of packaging it: that variant is signed with its own key.
+      # GitHub gives no secrets to a pull_request run from a fork. Without them, the run compiles
+      # fdroidDebug instead of packaging it (it is signed with its own key), and builds gplay
+      # without `-PgplayBuild` (no google-services.json).
+      ENCODED_GOOGLE_SERVICES_GPLAY: ${{ secrets.KOILLECTION_GOOGLE_SERVICES_GPLAY }}
       HAS_SECRETS: ${{ secrets.KOILLECTION_FILE_FDROID_DEBUG != '' }}
 
     steps:
@@ -59,9 +61,20 @@ jobs:
         env:
           ENCODED_FDROID_DEBUG: ${{ secrets.KOILLECTION_FILE_FDROID_DEBUG }}
 
-      - name: Assemble the debug APKs (both store flavors)
+      - name: Restore google-services.json
         if: env.HAS_SECRETS == 'true'
-        run: ./gradlew :androidApp:assembleDebug
+        run: |
+          mkdir -p androidApp/src/gplay
+          echo "$ENCODED_GOOGLE_SERVICES_GPLAY" | base64 -d > androidApp/src/gplay/google-services.json
+
+      # Two runs: `-PgplayBuild` applies to the whole build, and fdroid must not see it.
+      - name: Assemble the fdroid debug APK
+        if: env.HAS_SECRETS == 'true'
+        run: ./gradlew :androidApp:assembleFdroidDebug
+
+      - name: Assemble the gplay debug APK
+        if: env.HAS_SECRETS == 'true'
+        run: ./gradlew :androidApp:assembleGplayDebug -PgplayBuild
 
       - name: Assemble the gplay debug APK, compile fdroid debug (no signing secrets)
         if: env.HAS_SECRETS != 'true'
