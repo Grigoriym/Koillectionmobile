@@ -3,6 +3,12 @@ plugins {
 }
 
 android {
+    // AGP puts a "Dependency metadata" block in the APK signing block by default. F-Droid's
+    // scanner rejects any extra signing block, so the APKs leave it out. The Play bundle keeps it.
+    dependenciesInfo {
+        includeInApk = false
+    }
+
     namespace = libs.versions.app.pkg.get()
 
     defaultConfig {
