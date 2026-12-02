@@ -89,12 +89,11 @@ At the end of each checklist step (and any other non-trivial task), without bein
 3. One commit per checklist step, subject `M<n>.<m>: <what>`; the `/finalize` doc updates go
    in a second commit, `docs: M<n>.<m> finalize (...)`. Push — the branch rule is in the
    ground rules of `docs/CHECKLIST.md`.
-4. **After the switch to PRs** (see Settled decisions): a PR that changes UI carries
-   before/after screenshots in its body. Follow Step 5c of the shared `emulator-testing` skill.
-   Here the base branch is `main`, and the image branch is `pr-assets` (never delete it). The
-   repo is public: photograph the login screen and any screen with the server URL, username
-   or token against the local instance only, never the real server. Until the switch, skip
-   this step (user, 2026-11-23).
+4. A PR that changes UI carries before/after screenshots in its body. Follow Step 5c of the
+   shared `emulator-testing` skill. Here the base branch is `dev`, and the image branch is
+   `pr-assets` (never delete it). The repo is public: photograph the login screen and any screen
+   with the server URL, username or token against the local instance only, never the real server
+   (user, 2026-11-23).
 
 ## Changing a check means saying so
 
@@ -334,7 +333,6 @@ Weighed and declined — don't re-propose these.
 | Lean module list | wallosmobile-style `feature:<x>:{data,domain,dto,mapper,ui}` split | Plan §5 decision 4 (user, 2026-11-14) |
 | Local `uikit` module | `grappim-kit-uikit` | Plan §5 decision 4 |
 | Mocking library | Hand-written fakes | `docs/CHECKLIST.md` ground rules |
-| Feature branches + PRs (for now) | Commit and push to `master` | User, 2026-11-14; switch to `dev`/`main` + PRs near release |
 
 ## Reference projects
 

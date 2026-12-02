@@ -7,12 +7,14 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - dev
       - master
     paths-ignore:
       - '**.md'
       - 'docs/**'
   pull_request:
     branches:
+      - dev
       - master
     paths-ignore:
       - '**.md'
@@ -25,6 +27,13 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    env:
+      KOILLECTION_STORE_PASS_FDROID_DEBUG: ${{ secrets.KOILLECTION_STORE_PASS_FDROID_DEBUG }}
+      KOILLECTION_ALIAS_FDROID_DEBUG: ${{ secrets.KOILLECTION_ALIAS_FDROID_DEBUG }}
+      KOILLECTION_KEY_PASS_FDROID_DEBUG: ${{ secrets.KOILLECTION_KEY_PASS_FDROID_DEBUG }}
+      # GitHub gives no secrets to a pull_request run from a fork. Without the keystore, the run
+      # compiles fdroidDebug instead of packaging it: that variant is signed with its own key.
+      HAS_SECRETS: ${{ secrets.KOILLECTION_FILE_FDROID_DEBUG != '' }}
 
     steps:
       - name: Check out the repo
@@ -44,8 +53,19 @@ jobs:
       - name: Set up the Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Restore koillection_mobile_fdroid_debug.jks
+        if: env.HAS_SECRETS == 'true'
+        run: echo "$ENCODED_FDROID_DEBUG" | base64 -d > ./koillection_mobile_fdroid_debug.jks
+        env:
+          ENCODED_FDROID_DEBUG: ${{ secrets.KOILLECTION_FILE_FDROID_DEBUG }}
+
       - name: Assemble the debug APKs (both store flavors)
+        if: env.HAS_SECRETS == 'true'
         run: ./gradlew :androidApp:assembleDebug
+
+      - name: Assemble the gplay debug APK, compile fdroid debug (no signing secrets)
+        if: env.HAS_SECRETS != 'true'
+        run: ./gradlew :androidApp:assembleGplayDebug :androidApp:compileFdroidDebugKotlin
 
       - name: Run the unit tests
         run: ./gradlew allTests
