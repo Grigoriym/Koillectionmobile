@@ -1,0 +1,17 @@
+KoillectionMobile is an unofficial Android client for Koillection, the open-source, self-hosted collection manager. It is not affiliated with the Koillection project. You need your own Koillection server to use it.
+
+Catalogue a book, a comic or a board game from your phone: take a photo, fill in the fields and save. No computer needed.
+
+Features:
+
+• Collections: browse, create, edit and delete, with child collections and images
+• Items: add, edit and delete items with a main image, fields, image fields and tags
+• Photos: take them with the camera or pick them from the gallery
+• Templates: apply a collection's template to a new item
+• Search items by name, and browse items by tag
+• Wishlists and wishes, loans, albums and photos, inventories
+• The activity log of your server
+
+The app talks only to your own Koillection server. It has no analytics, no ads and no tracking.
+
+Koillection itself is available at https://github.com/benjaminjonard/koillection.
