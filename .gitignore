@@ -13,3 +13,6 @@ captures
 *.jks
 
 *.local.md
+
+# Firebase config for the gplay flavor; CI restores it from a secret.
+/androidApp/src/gplay/google-services.json

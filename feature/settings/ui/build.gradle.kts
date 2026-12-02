@@ -12,6 +12,9 @@ kotlin {
             // No `feature:settings:domain`: the ViewModel takes `CustomHeadersStorage` straight,
             // one call on one storage seam (wallosmobile's `CustomHeadersViewModel`).
             implementation(libs.grappim.kit.customheaders)
+            // The crash-reporting switch: `CrashReporter.isAvailable` and the stored consent.
+            implementation(libs.grappim.kit.crash)
+            implementation(projects.core.storage)
             // `resultOf` and `logcat` around the save.
             implementation(libs.grappim.kit.domain)
             implementation(libs.grappim.kit.logger)

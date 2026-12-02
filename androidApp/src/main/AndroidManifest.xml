@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Coil's ConnectivityChecker: offline, it serves images from the disk cache only. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Android 17: a server on a LAN address needs it (feature:auth:ui permission/). -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />

@@ -14,7 +14,8 @@ import org.koin.core.annotation.Single
  * The platform-free bindings. [PlatformStorageModule] supplies the `DataStore<Preferences>` and
  * the [SecretCipher], and includes this module.
  *
- * One DataStore file and one cipher hold both the session and the custom headers.
+ * One DataStore file and one cipher hold the session, the custom headers and the crash-reporting
+ * consent.
  */
 @Module
 class StorageModule {
@@ -28,6 +29,10 @@ class StorageModule {
         dataStore: DataStore<Preferences>,
         secretCipher: SecretCipher
     ): CustomHeadersStorage = CustomHeadersStorageImpl(dataStore, secretCipher)
+
+    @Single
+    fun provideCrashReportingStorage(dataStore: DataStore<Preferences>): CrashReportingStorage =
+        CrashReportingStorageImpl(dataStore)
 }
 
 /**
