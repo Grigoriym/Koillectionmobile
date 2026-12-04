@@ -26,3 +26,29 @@ cold session can act on it. Delete an entry when it's fixed.
   image.
   Verdict (user, 2026-11-25, M14.1): fix before release, M14.26.
   Fixed in M14.26 (2026-11-30): the screen shows the image at the top.
+- 2026-12-04 (no step; user, via another session) — Google Play adaptive quality standards,
+  from April 2027. Source: the Google Play post of 2026-11-18,
+  https://developer.android.com/blog/posts/google-play-adaptive-quality-standards. The linked tier
+  pages were not read yet. Only the `gplay` flavor's Play listing is affected; F-Droid is not.
+  What Play will require:
+  - **Tier 3, "Adaptive ready", is mandatory.** The app fills the display with no letterboxing and
+    no compatibility mode. It keeps state (scroll position, typed text) across rotation,
+    fold/unfold, resize and multi-window. An app below Tier 3 can't publish or update on Play.
+  - **3 foldable screenshots** on the Play listing, next to the phone screenshots. M14.3 asks only
+    for phone screenshots (`docs/CHECKLIST.md`, M14.3).
+  - **Target API 37** for new apps and updates, from August 2027. This app already meets it:
+    `targetSdk = "37"` (`gradle/libs.versions.toml`).
+  - Tier 2 "Adaptive optimized" and Tier 1 "Adaptive differentiated" are optional, for Play badges.
+  Known gaps: the app has phone layouts only. No code reads a window size class, and no screen has
+  a list-detail or other multi-pane layout (no `WindowSizeClass`, `ListDetailPaneScaffold` or
+  `NavigationSuiteScaffold` in the source, 2026-12-04). That is a Tier 2 gap, not a Tier 3
+  blocker. The manifest does not lock the orientation. Tier 3 state keeping was not checked on
+  device.
+  What to do:
+  1. Read the checklists:
+     [Tier 3](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-3) and
+     [Tier 2](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2).
+  2. Test against Tier 3 on a tablet AVD and a foldable AVD. On each main screen, do rotation,
+     fold/unfold, resize and multi-window, and check that scroll position and typed text stay.
+  3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
+  Trigger: before April 2027. Any Play release after that date is blocked until Tier 3 passes.
