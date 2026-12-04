@@ -52,3 +52,6 @@ cold session can act on it. Delete an entry when it's fixed.
      fold/unfold, resize and multi-window, and check that scroll position and typed text stay.
   3. Capture the foldable screenshots (folded and unfolded) for the Play listing.
   Trigger: before April 2027. Any Play release after that date is blocked until Tier 3 passes.
+  Investigation (2026-12-04): `docs/issues/2026-12-04-play-adaptive-quality.md`. The tested Tier 3
+  checks pass on a foldable and a tablet AVD; split screen and external input are not tested yet.
+  A fix plan waits for the user's decision.
