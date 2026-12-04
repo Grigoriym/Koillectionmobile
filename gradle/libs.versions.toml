@@ -63,7 +63,7 @@ timber = "5.0.1"
 # https://github.com/coil-kt/coil/releases
 coil = "3.6.3"
 # https://github.com/square/okio/releases — the same version Coil brings in.
-okio = "3.18.1"
+okio = "3.18.2"
 # https://github.com/Grigoriym/grappim-kit — one shared VERSION_NAME for every wired module
 grappimKit = "0.1.9"
 # https://firebase.google.com/support/release-notes/android
