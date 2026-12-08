@@ -44,7 +44,7 @@ koin-bom = "4.2.2"
 # https://github.com/InsertKoinIO/koin-annotations/releases
 koin-annotations = "4.2.2"
 # https://github.com/InsertKoinIO/koin-compiler-plugin
-koin-plugin = "1.2.3"
+koin-plugin = "1.2.4"
 
 # https://developer.android.com/jetpack/androidx/releases/activity
 activity-compose = "1.13.0"
