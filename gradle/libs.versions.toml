@@ -61,7 +61,7 @@ jetbrainsNav3 = "1.2.0"
 # https://github.com/JakeWharton/timber/releases
 timber = "5.0.1"
 # https://github.com/coil-kt/coil/releases
-coil = "3.6.3"
+coil = "3.7.0"
 # https://github.com/square/okio/releases — the same version Coil brings in.
 okio = "3.18.2"
 # https://github.com/Grigoriym/grappim-kit — one shared VERSION_NAME for every wired module
