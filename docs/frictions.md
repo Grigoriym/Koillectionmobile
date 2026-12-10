@@ -116,3 +116,5 @@ entries get deleted — see /finalize.
 - 2026-12-02 — `gh pr edit` failed with a GraphQL "Projects (classic) is being deprecated" error; `gh api -X PATCH repos/.../pulls/<n>` worked.
 - 2026-12-04 — Gradle: `assembleGplayDebug` failed twice with "Gradle build daemon has been stopped: stop command received"; a Wallosmobile session was building at the same time and its daemon stops hit this build's daemon.
 - 2026-12-04 — adb: `settings put system user_rotation 1` and `wm user-rotation lock 1` did not rotate the API 36 Pixel 9 Pro Fold AVD (stayed ROTATION_0); `adb emu rotate` did.
+- 2026-12-10 (M14.4): `ui.py` failed with "more than one device" while another session's emulator ran; it needs `ANDROID_SERIAL`, and `adb -s` in other calls does not reach it.
+- 2026-12-10 (M14.4): the Pixel launcher's `grid_control` provider refused `adb shell content` (needs `BIND_WALLPAPER`); themed icons had to be turned on in Wallpaper & style instead.
