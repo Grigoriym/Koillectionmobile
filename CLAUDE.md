@@ -127,6 +127,9 @@ first — it is often for a problem this toolchain doesn't have.
   fewer tests than exist, and `-q` hides which test failed (or that it was a compile error).
 - **Send a gate run to a log file, then grep the file** for `BUILD (SUCC|FAIL)|What went wrong`.
   Piping Gradle straight into `grep` has lost the proof. The exit code of such a call is grep's, not Gradle's.
+- **"Gradle build daemon has been stopped: stop command received" is another project, not this build.**
+  A session in another repo ran `--stop` on the shared daemon. Rerun the task. A loop of Gradle runs
+  checks each run's exit code: a stopped run leaves the previous output (or none) behind (M14.30).
 - **Signed and Firebase variants need inputs a plain run lacks.** `fdroidDebug` and every
   `*Release` task need the keystores at the repo root and the `KOILLECTION_*` env vars
   (`docs/machine.local.md` says where they come from on this machine). Crashlytics exists only in a
