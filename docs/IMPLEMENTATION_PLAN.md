@@ -388,6 +388,18 @@ code without checking the licence terms are kept.
    Firebase Crashlytics in `gplay` only, opt-in from Settings (user, 2026-12-02, M14.29). The
    Firebase plugins apply only with `-PgplayBuild`, so the `fdroid` build has no Firebase code or
    resource. Each flavor has its own privacy policy (`PRIVACY_POLICY.md`, `PRIVACY_POLICY_GPLAY.md`).
+   **Reproducible `fdroidRelease`** (M14.30, 2026-12-10): F-Droid rebuilds the `fdroid` release from
+   the tag and ships our signed APK only if its build matches ours byte for byte. In wallosmobile,
+   R8 9.5.29 (bundled with AGP 9.5.3) flipped one optimisation on identical inputs and F-Droid's
+   v1.2.0 build failed (wallosmobile `docs/issues/177-fdroid-build-not-reproducible.md`). Here R8 is
+   pinned to `com.android.tools:r8` 9.6.1 on the root `buildscript` classpath (`r8` in
+   `gradle/libs.versions.toml`), ahead of AGP's bundled one. `r8-determinism.yml` runs only on a
+   `release/*` → `master` PR: it reruns R8 on `fdroidRelease` ten times and fails if the output
+   differs. The pin drifts from AGP: on each AGP bump, check whether AGP's bundled R8 is newer
+   than the pin, and re-run the determinism check.
+   Measured here: 29 runs of `minifyFdroidReleaseWithR8 --rerun` on 9.5.29 all gave one map-id (this
+   code did not hit the flip), and 30 runs on 9.6.1 also gave one map-id. The pin is a safeguard,
+   not a fix for a flip seen in this app.
 3. **TLS** — *answered 2026-11-15 (M1.1)*: the user's Tailscale `ts.net` server passes
    Python's default certificate checks, so `koi.py`'s check-off was not needed. The app uses
    normal platform TLS. No custom or self-signed certificate support until a user needs it.

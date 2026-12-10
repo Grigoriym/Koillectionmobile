@@ -21,6 +21,10 @@ composeRules = "0.6.8"
 
 # https://developer.android.com/reference/tools/gradle-api
 agp = "9.5.3"
+# R8 pinned ahead of the one bundled with AGP, as in wallosmobile: R8 9.5.29 (AGP 9.5.3) gave different
+# dex output on identical inputs there (wallosmobile #177), which breaks F-Droid's reproducible build.
+# Plan §5 decision 2. https://maven.google.com/web/index.html#com.android.tools:r8
+r8 = "9.6.1"
 # https://github.com/google/desugar_jdk_libs/blob/master/CHANGELOG.md
 androidDesugarJdkLibs = "2.1.5"
 
@@ -74,6 +78,8 @@ google-services = "4.6.0"
 firebase-crashlytics-plugin = "3.0.8"
 
 [libraries]
+# Root buildscript classpath (see the `r8` version comment)
+r8 = { module = "com.android.tools:r8", version.ref = "r8" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 
 jetbrains-compose-navigationevent = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "jetbrainsNavigationEvent" }
