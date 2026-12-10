@@ -11,7 +11,7 @@ Tested against Koillection 1.8.4 and 1.8.5.
 ## Install
 
 The first release is not out yet. It will be on GitHub Releases, then on
-[IzzyOnDroid](https://apt.izzysoft.de/fdroid/) (`fdroid` flavor) and Google Play (`gplay` flavor).
+[F-Droid](https://f-droid.org/) (`fdroid` flavor) and Google Play (`gplay` flavor).
 
 ## Features
 

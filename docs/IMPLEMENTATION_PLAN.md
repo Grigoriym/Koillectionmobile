@@ -381,7 +381,8 @@ code without checking the licence terms are kept.
    `configureKmp()`, as Taiga does) so `commonMain` stays platform-clean and `jvmTest` is the
    fast test/coverage target. No `iosApp` / desktop app until the user asks for one.
 2. **Distribution** — *decided 2026-11-14*: both. Keep the `store` flavor dimension
-   (`gplay`, `fdroid` with `.fdroid` suffix) from wallosmobile/Taiga; IzzyOnDroid first.
+   (`gplay`, `fdroid` with `.fdroid` suffix) from wallosmobile/Taiga. `fdroid` goes to the main F-Droid
+   repo, not IzzyOnDroid (user, 2026-12-10: the user has never used IzzyOnDroid).
    Confirmed at the start of M4 (user, 2026-11-16): both, as in the user's other apps.
    The launcher icon and the release keystores come from the user.
    Firebase Crashlytics in `gplay` only, opt-in from Settings (user, 2026-12-02, M14.29). The

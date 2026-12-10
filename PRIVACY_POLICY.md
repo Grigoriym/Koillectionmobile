@@ -6,7 +6,7 @@
 
 KoillectionMobile is an unofficial Android client for
 [Koillection](https://github.com/benjaminjonard/koillection), a self-hosted collection manager. It
-is not affiliated with the Koillection project. This policy covers the F-Droid (IzzyOnDroid) version of the app. The
+is not affiliated with the Koillection project. This policy covers the F-Droid version of the app. The
 Google Play version is covered by a [separate policy](PRIVACY_POLICY_GPLAY.md).
 
 ## Data collection
